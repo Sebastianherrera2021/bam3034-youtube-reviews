@@ -42,7 +42,9 @@ class YouTubeClient:
     def __init__(self, api_key: str, session: requests.Session | None = None,
                  log_dir: Path = config.LOG_DIR, max_retries: int = 4):
         if not api_key:
-            raise ValueError("YOUTUBE_API_KEY is empty: copy .env.example to .env and add your key.")
+            raise ValueError("YOUTUBE_API_KEY is empty. Locally: copy .env.example to .env and add your key. "
+                             "On GitHub Actions: add the repo secret YOUTUBE_API_KEY "
+                             "(Settings -> Secrets and variables -> Actions).")
         self.api_key = api_key
         self.session = session or requests.Session()
         self.max_retries = max_retries
