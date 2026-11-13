@@ -148,7 +148,7 @@ class YouTubeClient:
 
     # ------------------------------------------------------------- comments
     def iter_comments(self, video_id: str, include_replies: bool = True,
-                      order: str = "relevance") -> Iterator[dict]:
+                      order: str = "relevance", creator_channel_id: str = "") -> Iterator[dict]:
         """Yield comments of one video without any author field.
 
         commentThreads returns up to 100 threads per call (1 unit) and, with
@@ -164,11 +164,11 @@ class YouTubeClient:
             data = self._get("commentThreads", params)
             for thread in data.get("items", []):
                 top = thread["snippet"]["topLevelComment"]
-                yield _comment_record(top, video_id, is_reply=False,
+                yield _comment_record(top, video_id, is_reply=False, creator=creator_channel_id,
                                       reply_count=thread["snippet"].get("totalReplyCount", 0))
                 if include_replies:
                     for reply in thread.get("replies", {}).get("comments", []):
-                        yield _comment_record(reply, video_id, is_reply=True,
+                        yield _comment_record(reply, video_id, is_reply=True, creator=creator_channel_id,
                                               parent_id=top["id"])
             token = data.get("nextPageToken")
             if not token:
@@ -198,11 +198,15 @@ def _channel_record(item: dict) -> dict:
     }
 
 
-def _comment_record(item: dict, video_id: str, is_reply: bool,
+def _comment_record(item: dict, video_id: str, is_reply: bool, creator: str = "",
                     reply_count: int = 0, parent_id: str = "") -> dict:
     s = item["snippet"]
-    # Deliberately no authorDisplayName, authorChannelId or profile image.
+    author_id = (s.get("authorChannelId") or {}).get("value", "")
+    # Deliberately no authorDisplayName, authorChannelId or profile image. The
+    # author ID is only compared with the video's channel and then dropped, so
+    # replies written by the reviewer can be excluded from customer opinions.
     return {
+        "is_creator": bool(creator) and author_id == creator,
         "comment_id": item["id"],
         "video_id": video_id,
         "text": s.get("textOriginal") or s.get("textDisplay", ""),

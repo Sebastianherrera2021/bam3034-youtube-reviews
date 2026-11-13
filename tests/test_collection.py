@@ -84,6 +84,7 @@ class FakeSession:
         if v == "vidOFF00001":
             return _err(403, "commentsDisabled")
         total = VIDEOS[v][2]
+        ch = VIDEOS[v][3]
         start = int(p.get("pageToken", 0))
         end = min(start + 100, total)
         items = []
@@ -97,7 +98,8 @@ class FakeSession:
             if i % 10 == 0:
                 thread["replies"] = {"comments": [{"id": f"{v}-r{i}", "snippet": {
                     "textOriginal": f"reply {i}", "publishedAt": "2026-05-03T10:00:00Z",
-                    "likeCount": 0, "authorDisplayName": "SECRET NAME"}}]}
+                    "likeCount": 0, "authorDisplayName": "SECRET NAME",
+                    "authorChannelId": {"value": ch}}}]}  # the reviewer answers
             items.append(thread)
         payload = {"items": items}
         if end < total:
@@ -184,13 +186,17 @@ def test_find_then_collect(project, monkeypatch, capsys):
     raw_text = config.RAW_COMMENTS_CSV.read_text(encoding="utf-8-sig")
     assert "SECRET" not in raw_text
     # target respected and spread across videos (cap = min(300/4*1.5, 25% of 300) = 75)
-    assert len(df) <= 300
-    assert df.groupby("video_id").size().max() <= 75
+    assert (~df.is_creator).sum() <= 300
+    assert df[~df.is_creator].groupby("video_id").size().max() <= 75
     assert df.video_id.nunique() == 3
     # no empty texts, metadata joined, replies flagged
     assert (df.text.str.strip() != "").all()
     assert set(df.macro_region) == {"West Africa"}
     assert df.is_reply.any()
+    # reviewer replies are flagged and do not count toward the per-video cap
+    assert df.is_creator.any() and not df[~df.is_reply].is_creator.any()
+    assert (~df.is_creator).groupby(df.video_id).sum().max() <= 75
+    assert "UC_A" not in raw_text
     # the 403 went to the error log, not into the data
     errors = pd.read_csv(config.LOG_DIR / "errors.csv")
     assert "commentsDisabled" in set(errors.reason)

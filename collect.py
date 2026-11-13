@@ -37,8 +37,9 @@ def video_file(market: str, video_id: str) -> Path:
 
 
 def count_lines(path: Path) -> int:
+    """Customer comments saved for a video (reviewer replies not counted)."""
     with path.open(encoding="utf-8") as f:
-        return sum(1 for _ in f)
+        return sum(1 for line in f if not json.loads(line).get("is_creator"))
 
 
 def per_video_cap(n_videos: int) -> int:
@@ -48,7 +49,8 @@ def per_video_cap(n_videos: int) -> int:
     return max(50, min(even, int(config.TARGET_PER_MARKET * config.MAX_SHARE_PER_VIDEO)))
 
 
-def collect_video(client: YouTubeClient, market: str, video_id: str, cap: int) -> int:
+def collect_video(client: YouTubeClient, market: str, video_id: str, cap: int,
+                  channel_id: str = "") -> int:
     """Download up to `cap` comments of one video; returns how many were saved."""
     final = video_file(market, video_id)
     final.parent.mkdir(parents=True, exist_ok=True)
@@ -56,9 +58,13 @@ def collect_video(client: YouTubeClient, market: str, video_id: str, cap: int) -
     n = 0
     with part.open("w", encoding="utf-8") as f:
         try:
-            for c in client.iter_comments(video_id, include_replies=config.INCLUDE_REPLIES):
+            for c in client.iter_comments(video_id, include_replies=config.INCLUDE_REPLIES,
+                                          creator_channel_id=channel_id):
                 if not c["text"].strip():
                     continue
+                if c["is_creator"]:
+                    f.write(json.dumps(c, ensure_ascii=False) + "\n")
+                    continue  # kept and flagged, but not counted toward the cap
                 f.write(json.dumps(c, ensure_ascii=False) + "\n")
                 n += 1
                 if n >= cap:
@@ -86,7 +92,8 @@ def collect_market(client: YouTubeClient, market: str, videos: pd.DataFrame) -> 
             print(f"  = {v.video_id} already saved ({n})")
         else:
             try:
-                n = collect_video(client, market, v.video_id, min(cap, config.TARGET_PER_MARKET - total))
+                n = collect_video(client, market, v.video_id, min(cap, config.TARGET_PER_MARKET - total),
+                                  channel_id=v.get("channel_id", ""))
                 print(f"  + {v.video_id} {n:>4} comments  {str(v.get('title', ''))[:60]}")
             except ApiError as e:
                 if e.reason in SKIP_REASONS:
@@ -115,6 +122,9 @@ def build_dataset(videos: pd.DataFrame) -> pd.DataFrame:
     df = pd.DataFrame(records)
     meta = videos[["video_id", "market", "brand", "channel", "title"]].rename(columns={"title": "video_title"})
     df = df.merge(meta, on="video_id", how="left")
+    if "is_creator" not in df:
+        df["is_creator"] = False
+    df["is_creator"] = df.is_creator.fillna(False).astype(bool)
     df["region"] = df.market.map(lambda m: config.MARKETS[m]["region"])
     df["macro_region"] = df.market.map(lambda m: config.MARKETS[m]["macro_region"])
 
@@ -131,7 +141,7 @@ def build_dataset(videos: pd.DataFrame) -> pd.DataFrame:
 
     cols = ["comment_id", "market", "region", "macro_region", "channel", "video_id", "video_title",
             "brand", "text", "published_at", "like_count", "reply_count", "is_reply", "parent_id",
-            "dup_text_in_video"]
+            "is_creator", "dup_text_in_video"]
     return df[cols].reset_index(drop=True)
 
 
