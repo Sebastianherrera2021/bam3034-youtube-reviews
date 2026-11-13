@@ -1,0 +1,230 @@
+"""Offline tests: a fake YouTube API stands in for the real one.
+
+Run with:  python -m pytest -q
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+
+import pandas as pd
+import pytest
+
+from src import config
+from src import youtube_client as yc
+from src.utils import detect_brands, duration_seconds, is_review_title
+
+
+# ------------------------------------------------------------ fake API
+class FakeResp:
+    def __init__(self, status, payload):
+        self.status_code = status
+        self._payload = payload
+        self.text = json.dumps(payload)
+
+    def json(self):
+        return self._payload
+
+
+def _err(status, reason):
+    return FakeResp(status, {"error": {"message": reason, "errors": [{"reason": reason}]}})
+
+
+VIDEOS = {  # video_id -> (title, duration, n_comments, channel)
+    "vidSAM00001": ("Samsung Galaxy A57 Review: Buy or Skip?", "PT12M3S", 260, "UC_A"),
+    "vidRED00001": ("Redmi Note 15 Pro Full Review", "PT9M", 180, "UC_A"),
+    "vidTEC00001": ("Tecno Camon 40 unboxing & first impressions", "PT8M", 90, "UC_A"),
+    "vidSHORT001": ("iPhone 17 review #shorts", "PT45S", 500, "UC_A"),
+    "vidVLOG0001": ("My studio tour", "PT20M", 900, "UC_A"),
+    "vidOFF00001": ("Infinix Hot 60 review", "PT10M", 0, "UC_A"),  # comments disabled
+}
+
+
+class FakeSession:
+    def __init__(self, quota_after=None):
+        self.calls = []
+        self.quota_after = quota_after
+
+    def get(self, url, params, timeout):
+        ep = url.rsplit("/", 1)[-1]
+        self.calls.append((ep, dict(params)))
+        assert params["key"] == "TESTKEY"
+        if self.quota_after is not None and len(self.calls) > self.quota_after:
+            return _err(403, "quotaExceeded")
+        return getattr(self, "_" + ep)(params)
+
+    def _channels(self, p):
+        if p.get("forHandle") == "@missing":
+            return FakeResp(200, {"items": []})
+        return FakeResp(200, {"items": [{
+            "id": "UC_A", "snippet": {"title": "Fake Tech", "country": "NG"},
+            "statistics": {"subscriberCount": "1000"},
+            "contentDetails": {"relatedPlaylists": {"uploads": "UU_A"}}}]})
+
+    def _search(self, p):
+        return FakeResp(200, {"items": [{"snippet": {"channelId": "UC_A"}}]})
+
+    def _playlistItems(self, p):
+        ids = list(VIDEOS)
+        return FakeResp(200, {"items": [{"contentDetails": {"videoId": v}} for v in ids]})
+
+    def _videos(self, p):
+        items = []
+        for v in p["id"].split(","):
+            title, dur, n, ch = VIDEOS[v]
+            items.append({"id": v, "snippet": {"title": title, "channelTitle": "Fake Tech",
+                                               "channelId": ch, "publishedAt": "2026-05-01T10:00:00Z"},
+                          "contentDetails": {"duration": dur},
+                          "statistics": {"commentCount": str(n), "viewCount": "1000"}})
+        return FakeResp(200, {"items": items})
+
+    def _commentThreads(self, p):
+        v = p["videoId"]
+        if v == "vidOFF00001":
+            return _err(403, "commentsDisabled")
+        total = VIDEOS[v][2]
+        start = int(p.get("pageToken", 0))
+        end = min(start + 100, total)
+        items = []
+        for i in range(start, end):
+            text = f"Great battery, day {i}!" if i % 50 else "   "  # every 50th is blank
+            thread = {"snippet": {"totalReplyCount": 1, "topLevelComment": {
+                "id": f"{v}-c{i}",
+                "snippet": {"textOriginal": text, "publishedAt": "2026-05-02T10:00:00Z",
+                            "likeCount": i, "authorDisplayName": "SECRET NAME",
+                            "authorChannelId": {"value": "UC_SECRET"}}}}}
+            if i % 10 == 0:
+                thread["replies"] = {"comments": [{"id": f"{v}-r{i}", "snippet": {
+                    "textOriginal": f"reply {i}", "publishedAt": "2026-05-03T10:00:00Z",
+                    "likeCount": 0, "authorDisplayName": "SECRET NAME"}}]}
+            items.append(thread)
+        payload = {"items": items}
+        if end < total:
+            payload["nextPageToken"] = str(end)
+        return FakeResp(200, payload)
+
+
+@pytest.fixture
+def project(tmp_path, monkeypatch):
+    """Point every path in config to a temporary folder."""
+    monkeypatch.setattr(config, "DATA_DIR", tmp_path / "data")
+    monkeypatch.setattr(config, "RAW_DIR", tmp_path / "data" / "raw")
+    monkeypatch.setattr(config, "LOG_DIR", tmp_path / "data" / "logs")
+    monkeypatch.setattr(config, "CHANNELS_CSV", tmp_path / "channels.csv")
+    monkeypatch.setattr(config, "CANDIDATES_CSV", tmp_path / "data" / "videos_candidates.csv")
+    monkeypatch.setattr(config, "VIDEOS_CSV", tmp_path / "videos.csv")
+    monkeypatch.setattr(config, "RAW_COMMENTS_CSV", tmp_path / "data" / "raw_comments.csv")
+    monkeypatch.setattr(config, "DATA_CARD_MD", tmp_path / "data" / "data_card.md")
+    monkeypatch.setattr(config, "TARGET_PER_MARKET", 300)
+    monkeypatch.setattr(config, "MIN_COMMENTS_PER_VIDEO", 40)
+    monkeypatch.setenv("YOUTUBE_API_KEY", "TESTKEY")
+    pd.DataFrame([{"market": "nigeria", "channel_name": "Fake Tech", "handle": "@missing", "notes": ""}]) \
+        .to_csv(tmp_path / "channels.csv", index=False)
+    return tmp_path
+
+
+_ORIG_INIT = yc.YouTubeClient.__init__
+
+
+def _use_fake(monkeypatch, session):
+    def init(self, api_key, **kw):
+        _ORIG_INIT(self, api_key, session=session, log_dir=config.LOG_DIR)
+    monkeypatch.setattr(yc.YouTubeClient, "__init__", init)
+
+
+# ------------------------------------------------------------ helpers
+def test_brand_detection():
+    assert detect_brands("Redmi Note 15 Pro review") == ["Xiaomi"]
+    assert detect_brands("Infinix Note 50 vs Samsung Galaxy A57") == ["Infinix", "Samsung"]
+    assert detect_brands("Tecno Spark 40") == ["Tecno"]
+    assert detect_brands("My studio tour") == []
+    assert detect_brands("Note 50 after 30 days") == ["Infinix"]   # weak alias as fallback
+    assert detect_brands("Vivo V50 review") == ["Vivo"]
+    assert detect_brands("Moto G85 review en español") == ["Motorola"]
+
+
+def test_review_title_and_duration():
+    assert is_review_title("Samsung A57 Review: Buy or Skip?")
+    assert is_review_title("Reseña Xiaomi 15T: lo bueno y lo malo")
+    assert not is_review_title("My studio tour")
+    assert duration_seconds("PT1M52S") == 112
+    assert duration_seconds("PT1H2M") == 3720
+    assert duration_seconds("") == 0
+
+
+# ------------------------------------------------------------ end to end
+def test_find_then_collect(project, monkeypatch, capsys):
+    import collect
+    import find_videos
+
+    session = FakeSession()
+    _use_fake(monkeypatch, session)
+
+    monkeypatch.setattr(sys, "argv", ["find_videos.py"])
+    find_videos.main()
+    videos = pd.read_csv(config.VIDEOS_CSV)
+    # Shorts, non-reviews and videos without enough comments are left out
+    assert set(videos.video_id) == {"vidSAM00001", "vidRED00001", "vidTEC00001"}
+    assert set(videos.brand) == {"Samsung", "Xiaomi", "Tecno"}
+    # handle "@missing" fell back to a search by name (100 units)
+    assert any(ep == "search" for ep, _ in session.calls)
+
+    # add the comments-disabled video by hand, as a teammate might
+    extra = pd.DataFrame([{"market": "nigeria", "video_id": "vidOFF00001", "brand": "Infinix",
+                           "channel": "Fake Tech", "title": "Infinix Hot 60 review"}])
+    pd.concat([extra, videos]).to_csv(config.VIDEOS_CSV, index=False)
+
+    monkeypatch.setattr(sys, "argv", ["collect.py"])
+    collect.main()
+    df = pd.read_csv(config.RAW_COMMENTS_CSV)
+
+    # no author information anywhere
+    assert not any("author" in c.lower() for c in df.columns)
+    raw_text = config.RAW_COMMENTS_CSV.read_text(encoding="utf-8-sig")
+    assert "SECRET" not in raw_text
+    # target respected and spread across videos (cap = min(300/4*1.5, 25% of 300) = 75)
+    assert len(df) <= 300
+    assert df.groupby("video_id").size().max() <= 75
+    assert df.video_id.nunique() == 3
+    # no empty texts, metadata joined, replies flagged
+    assert (df.text.str.strip() != "").all()
+    assert set(df.macro_region) == {"West Africa"}
+    assert df.is_reply.any()
+    # the 403 went to the error log, not into the data
+    errors = pd.read_csv(config.LOG_DIR / "errors.csv")
+    assert "commentsDisabled" in set(errors.reason)
+    assert "TESTKEY" not in (config.LOG_DIR / "errors.csv").read_text()
+    assert config.DATA_CARD_MD.exists()
+
+
+def test_resume_after_quota(project, monkeypatch):
+    import collect
+
+    pd.DataFrame([
+        {"market": "nigeria", "video_id": "vidSAM00001", "brand": "Samsung", "channel": "F", "title": "t"},
+        {"market": "nigeria", "video_id": "vidRED00001", "brand": "Xiaomi", "channel": "F", "title": "t"},
+    ]).to_csv(config.VIDEOS_CSV, index=False)
+
+    # first run: the API says quotaExceeded after 1 call -> only video 1 finishes
+    _use_fake(monkeypatch, FakeSession(quota_after=1))
+    monkeypatch.setattr(sys, "argv", ["collect.py"])
+    collect.main()
+    done_first = sorted(p.stem for p in (config.RAW_DIR / "nigeria").glob("*.jsonl"))
+
+    # second run with fresh quota continues where it stopped
+    session = FakeSession()
+    _use_fake(monkeypatch, session)
+    collect.main()
+    done_second = sorted(p.stem for p in (config.RAW_DIR / "nigeria").glob("*.jsonl"))
+    assert done_first == ["vidSAM00001"]
+    assert set(done_second) == {"vidSAM00001", "vidRED00001"}
+    # finished videos were not downloaded again
+    asked = [p["videoId"] for ep, p in session.calls if ep == "commentThreads"]
+    for v in done_first:
+        assert v not in asked
+
+
+def test_missing_key_message(monkeypatch, tmp_path):
+    with pytest.raises(ValueError, match="YOUTUBE_API_KEY"):
+        yc.YouTubeClient("")

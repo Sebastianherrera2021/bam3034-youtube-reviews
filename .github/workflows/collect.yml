@@ -1,0 +1,72 @@
+# Runs the data collection on GitHub's servers, so nobody needs the API key on
+# their own computer. Needs the repo secret YOUTUBE_API_KEY
+# (Settings -> Secrets and variables -> Actions -> New repository secret).
+#
+# Actions tab -> "Collect YouTube comments" -> Run workflow:
+#   step = find     -> builds videos.csv; review it before collecting
+#   step = collect  -> downloads comments into data/raw_comments.csv
+name: Collect YouTube comments
+
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "find = choose videos, collect = download comments"
+        required: true
+        default: find
+        type: choice
+        options: [find, collect]
+      market:
+        description: "Only one market (leave empty for all)"
+        required: false
+        default: ""
+        type: choice
+        options: ["", india, nepal, colombia, nigeria]
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: pip install -r requirements.txt
+
+      - name: Offline tests
+        run: python -m pytest -q
+
+      - name: Find videos
+        if: inputs.step == 'find'
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python find_videos.py ${{ inputs.market && format('--market {0}', inputs.market) || '' }}
+
+      - name: Collect comments
+        if: inputs.step == 'collect'
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python collect.py ${{ inputs.market && format('--market {0}', inputs.market) || '' }}
+
+      # Per-video files are not committed; keep them as a download so a later
+      # run or a teammate can rebuild raw_comments.csv.
+      - name: Save per-video files
+        if: inputs.step == 'collect'
+        uses: actions/upload-artifact@v4
+        with:
+          name: raw-per-video
+          path: data/raw/
+          if-no-files-found: ignore
+
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898277+github-actions[bot]@users.noreply.github.com"
+          git add -f videos.csv data/*.csv data/*.md 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "Data: ${{ inputs.step }} ${{ inputs.market }}"
+          git push

@@ -1,0 +1,185 @@
+"""Step 2 - download the comments of the videos listed in videos.csv.
+
+For each market it collects up to TARGET_PER_MARKET comments, capping each
+video so that the comments are spread over several videos and brands.
+
+Every finished video is saved as data/raw/<market>/<video_id>.jsonl, so if the
+run stops (quota, network, Ctrl+C) just run it again: finished videos are
+skipped. At the end it builds the hand-off file for Aakash:
+
+    data/raw_comments.csv   one row per comment, no author names
+    data/data_card.md       counts by market, brand and channel
+
+Usage:
+    python collect.py                  # all markets
+    python collect.py --market nigeria
+    python collect.py --build-only     # only rebuild raw_comments.csv
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+
+import pandas as pd
+
+from src import config
+from src.utils import load_api_key
+from src.youtube_client import ApiError, QuotaExceeded, YouTubeClient
+
+SKIP_REASONS = {"commentsDisabled", "videoNotFound", "forbidden"}
+
+
+def video_file(market: str, video_id: str) -> Path:
+    return config.RAW_DIR / market / f"{video_id}.jsonl"
+
+
+def count_lines(path: Path) -> int:
+    with path.open(encoding="utf-8") as f:
+        return sum(1 for _ in f)
+
+
+def per_video_cap(n_videos: int) -> int:
+    """Enough room to reach the target even if some videos fall short,
+    but never more than MAX_SHARE_PER_VIDEO of the market."""
+    even = math.ceil(config.TARGET_PER_MARKET / max(n_videos, 1) * 1.5)
+    return max(50, min(even, int(config.TARGET_PER_MARKET * config.MAX_SHARE_PER_VIDEO)))
+
+
+def collect_video(client: YouTubeClient, market: str, video_id: str, cap: int) -> int:
+    """Download up to `cap` comments of one video; returns how many were saved."""
+    final = video_file(market, video_id)
+    final.parent.mkdir(parents=True, exist_ok=True)
+    part = final.with_suffix(".part")
+    n = 0
+    with part.open("w", encoding="utf-8") as f:
+        for c in client.iter_comments(video_id, include_replies=config.INCLUDE_REPLIES):
+            if not c["text"].strip():
+                continue
+            f.write(json.dumps(c, ensure_ascii=False) + "\n")
+            n += 1
+            if n >= cap:
+                break
+    part.replace(final)  # only complete videos get the .jsonl name
+    return n
+
+
+def collect_market(client: YouTubeClient, market: str, videos: pd.DataFrame) -> int:
+    cap = per_video_cap(len(videos))
+    total = 0
+    print(f"\n[{market}] {len(videos)} videos, target {config.TARGET_PER_MARKET}, cap {cap} per video")
+    for _, v in videos.iterrows():
+        if total >= config.TARGET_PER_MARKET:
+            break
+        path = video_file(market, v.video_id)
+        if path.exists():
+            n = count_lines(path)
+            print(f"  = {v.video_id} already saved ({n})")
+        else:
+            try:
+                n = collect_video(client, market, v.video_id, min(cap, config.TARGET_PER_MARKET - total))
+                print(f"  + {v.video_id} {n:>4} comments  {str(v.get('title', ''))[:60]}")
+            except ApiError as e:
+                if e.reason in SKIP_REASONS:
+                    print(f"  - {v.video_id} skipped ({e.reason}); see data/logs/errors.csv")
+                    continue
+                raise
+        total += n
+    status = "OK" if total >= config.TARGET_PER_MARKET else "SHORT - add videos to videos.csv"
+    print(f"  {market}: {total} comments [{status}]")
+    return total
+
+
+def build_dataset(videos: pd.DataFrame) -> pd.DataFrame:
+    """Join every saved comment with its video metadata and clean duplicates."""
+    records = []
+    for _, v in videos.iterrows():
+        path = video_file(v.market, v.video_id)
+        if not path.exists():
+            continue
+        with path.open(encoding="utf-8") as f:
+            for line in f:
+                records.append(json.loads(line))
+    if not records:
+        return pd.DataFrame()
+
+    df = pd.DataFrame(records)
+    meta = videos[["video_id", "market", "brand", "channel", "title"]].rename(columns={"title": "video_title"})
+    df = df.merge(meta, on="video_id", how="left")
+    df["region"] = df.market.map(lambda m: config.MARKETS[m]["region"])
+    df["macro_region"] = df.market.map(lambda m: config.MARKETS[m]["macro_region"])
+
+    before = len(df)
+    df["text"] = df.text.str.replace(r"\s+", " ", regex=True).str.strip()
+    df = df[df.text != ""]
+    df = df.drop_duplicates("comment_id")
+    # Same text repeated inside one video ("first", copy-paste spam) is flagged,
+    # not dropped: short genuine opinions also repeat, so Aakash decides.
+    key = df.video_id + "|" + df.text.str.lower()
+    df["dup_text_in_video"] = key.duplicated(keep="first")
+    print(f"\nDataset: {before} rows -> {len(df)} after removing empty and duplicate comment IDs "
+          f"({int(df.dup_text_in_video.sum())} repeated texts flagged)")
+
+    cols = ["comment_id", "market", "region", "macro_region", "channel", "video_id", "video_title",
+            "brand", "text", "published_at", "like_count", "reply_count", "is_reply", "parent_id",
+            "dup_text_in_video"]
+    return df[cols].reset_index(drop=True)
+
+
+def write_data_card(df: pd.DataFrame, units: int) -> None:
+    lines = ["# Data card - raw_comments.csv", "",
+             f"Rows: {len(df)}  ",
+             f"Comments dated {df.published_at.min()[:10]} to {df.published_at.max()[:10]}  ",
+             f"Source: YouTube Data API v3, commentThreads.list (quota used in last run: {units} units)  ",
+             "Author names and author channel IDs are not stored.", "",
+             "## Comments by market", "",
+             df.groupby(["macro_region", "market"]).size().rename("comments").to_frame().to_markdown(), "",
+             "## Comments by market and brand", "",
+             pd.crosstab(df.brand, df.market, margins=True).to_markdown(), "",
+             "## Videos and channels by market", "",
+             df.groupby("market").agg(videos=("video_id", "nunique"), channels=("channel", "nunique"),
+                                      replies_share=("is_reply", "mean")).round(2).to_markdown(), ""]
+    config.DATA_CARD_MD.write_text("\n".join(lines), encoding="utf-8")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--market", choices=list(config.MARKETS))
+    ap.add_argument("--build-only", action="store_true", help="skip the API, only rebuild the CSV")
+    args = ap.parse_args()
+
+    videos = pd.read_csv(config.VIDEOS_CSV, dtype=str).fillna("")
+    if "selected" in videos.columns:
+        videos = videos[videos.selected.isin(["1", "1.0", "True", "true"])]
+    unknown = set(videos.market) - set(config.MARKETS)
+    if unknown:
+        raise SystemExit(f"Unknown market(s) in videos.csv: {unknown}")
+
+    units = 0
+    if not args.build_only:
+        client = YouTubeClient(load_api_key())
+        markets = [args.market] if args.market else list(config.MARKETS)
+        try:
+            for m in markets:
+                if (videos.market == m).any():
+                    collect_market(client, m, videos[videos.market == m])
+        except QuotaExceeded as e:
+            print(f"\nQuota reached ({e}). Run again tomorrow: finished videos are kept.")
+        except KeyboardInterrupt:
+            print("\nStopped by user. Run again to continue.")
+        units = client.units_used
+
+    df = build_dataset(videos)
+    if df.empty:
+        print("No comments saved yet.")
+        return
+    df.to_csv(config.RAW_COMMENTS_CSV, index=False, encoding="utf-8-sig")
+    write_data_card(df, units)
+    print(df.groupby("market").size().to_string())
+    print(f"\nSaved {config.RAW_COMMENTS_CSV} and {config.DATA_CARD_MD}. Quota used: {units} units.")
+
+
+if __name__ == "__main__":
+    main()

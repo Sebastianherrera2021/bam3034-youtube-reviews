@@ -1,0 +1,14 @@
+# secrets
+.env
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# per-video downloads and logs (rebuildable); raw_comments.csv IS shared
+data/raw/
+data/logs/
