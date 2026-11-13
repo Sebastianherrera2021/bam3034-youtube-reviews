@@ -228,3 +228,25 @@ def test_resume_after_quota(project, monkeypatch):
 def test_missing_key_message(monkeypatch, tmp_path):
     with pytest.raises(ValueError, match="YOUTUBE_API_KEY"):
         yc.YouTubeClient("")
+
+
+def test_partial_video_is_kept(project, monkeypatch):
+    """A page that keeps failing mid-video keeps the comments already read."""
+    import collect
+
+    class Flaky(FakeSession):
+        def _commentThreads(self, p):
+            if p.get("pageToken") == "100":
+                return _err(400, "processingFailure")
+            return super()._commentThreads(p)
+
+    monkeypatch.setattr(yc.time, "sleep", lambda s: None)
+    monkeypatch.setattr(config, "TARGET_PER_MARKET", 2000)
+    pd.DataFrame([{"market": "nigeria", "video_id": "vidSAM00001", "brand": "Samsung",
+                   "channel": "F", "title": "t"}]).to_csv(config.VIDEOS_CSV, index=False)
+    _use_fake(monkeypatch, Flaky())
+    monkeypatch.setattr(sys, "argv", ["collect.py"])
+    collect.main()
+    df = pd.read_csv(config.RAW_COMMENTS_CSV)
+    assert 0 < len(df) < 260          # first page kept, the rest skipped
+    assert (config.RAW_DIR / "nigeria" / "vidSAM00001.jsonl").exists()

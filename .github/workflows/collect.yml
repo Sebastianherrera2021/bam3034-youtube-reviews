@@ -56,7 +56,7 @@ jobs:
       # Per-video files are not committed; keep them as a download so a later
       # run or a teammate can rebuild raw_comments.csv.
       - name: Save per-video files
-        if: inputs.step == 'collect'
+        if: always() && inputs.step == 'collect'
         uses: actions/upload-artifact@v4
         with:
           name: raw-per-video
@@ -64,6 +64,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Commit results
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898277+github-actions[bot]@users.noreply.github.com"

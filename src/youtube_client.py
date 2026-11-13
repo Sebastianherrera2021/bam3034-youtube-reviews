@@ -79,7 +79,9 @@ class YouTubeClient:
             self._log_error(endpoint, params, resp.status_code, reason, message)
             if reason in {"quotaExceeded", "dailyLimitExceeded"}:
                 raise QuotaExceeded(message)
-            if resp.status_code in {429, 500, 503} and attempt < self.max_retries:
+            # 400 processingFailure is a known transient error of commentThreads
+            transient = resp.status_code in {429, 500, 503} or reason == "processingFailure"
+            if transient and attempt < self.max_retries:
                 time.sleep(2 ** attempt)
                 continue
             raise ApiError(resp.status_code, reason, message)

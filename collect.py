@@ -55,14 +55,21 @@ def collect_video(client: YouTubeClient, market: str, video_id: str, cap: int) -
     part = final.with_suffix(".part")
     n = 0
     with part.open("w", encoding="utf-8") as f:
-        for c in client.iter_comments(video_id, include_replies=config.INCLUDE_REPLIES):
-            if not c["text"].strip():
-                continue
-            f.write(json.dumps(c, ensure_ascii=False) + "\n")
-            n += 1
-            if n >= cap:
-                break
-    part.replace(final)  # only complete videos get the .jsonl name
+        try:
+            for c in client.iter_comments(video_id, include_replies=config.INCLUDE_REPLIES):
+                if not c["text"].strip():
+                    continue
+                f.write(json.dumps(c, ensure_ascii=False) + "\n")
+                n += 1
+                if n >= cap:
+                    break
+        except ApiError as e:
+            # A page failed after retries. Keep what was already read from this
+            # video instead of losing it; nothing is lost if nothing was read.
+            if n == 0 or e.reason in SKIP_REASONS:
+                raise
+            print(f"    ! {video_id}: stopped at {n} comments ({e.reason}), keeping them")
+    part.replace(final)  # only finished videos get the .jsonl name
     return n
 
 
@@ -169,6 +176,8 @@ def main() -> None:
             print(f"\nQuota reached ({e}). Run again tomorrow: finished videos are kept.")
         except KeyboardInterrupt:
             print("\nStopped by user. Run again to continue.")
+        except ApiError as e:
+            print(f"\nAPI error ({e}). Saving what was collected; run again to continue.")
         units = client.units_used
 
     df = build_dataset(videos)
