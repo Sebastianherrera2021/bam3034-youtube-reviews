@@ -67,6 +67,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898277+github-actions[bot]@users.noreply.github.com"
-          git add -f videos.csv data/*.csv data/*.md 2>/dev/null || true
+          for f in videos.csv data/*.csv data/*.md; do [ -e "$f" ] && git add -f "$f"; done
           git diff --cached --quiet || git commit -m "Data: ${{ inputs.step }} ${{ inputs.market }}"
           git push

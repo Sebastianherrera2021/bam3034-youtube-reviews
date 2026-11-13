@@ -1,12 +1,10 @@
 market,channel_name,handle,notes
 india,Geekyranjit,@geekyranjit,English long-form reviews
-india,Beebom,@Beebom,English reviews
+india,Beebom,,English reviews (the @Beebom handle matched another channel)
 india,C4ETech,@C4ETech,English reviews
 india,Trakin Tech English,,English; check the match in channels_resolved.csv
-nepal,GadgetByte Nepal,@gadgetbytenepal,Check: English or Nepali channel
 nepal,GadgetByte Nepali,@gadgetbytenepali,Nepali-language reviews; comments may be romanized Nepali
 nepal,TechPana,,Nepali tech media
-nepal,Gadgets In Nepal,,Bilingual Nepali/English
 colombia,TP Resurrection,,Most viewed Colombian tech YouTuber
 colombia,Charlie Alvarez,,Reviews and tech tips
 colombia,Cris Espinosa Tecnologia,,Smaller channel; drop if few comments
