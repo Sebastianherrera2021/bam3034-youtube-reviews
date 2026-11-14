@@ -121,7 +121,7 @@ def project(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "TARGET_PER_MARKET", 300)
     monkeypatch.setattr(config, "MIN_COMMENTS_PER_VIDEO", 40)
     monkeypatch.setenv("YOUTUBE_API_KEY", "TESTKEY")
-    pd.DataFrame([{"market": "nigeria", "channel_name": "Fake Tech", "handle": "@missing", "notes": ""}]) \
+    pd.DataFrame([{"market": "nigeria", "channel_name": "Fake Tech", "handle": "@missing", "channel_id": "", "notes": ""}]) \
         .to_csv(tmp_path / "channels.csv", index=False)
     return tmp_path
 
@@ -256,3 +256,18 @@ def test_partial_video_is_kept(project, monkeypatch):
     df = pd.read_csv(config.RAW_COMMENTS_CSV)
     assert 0 < len(df) < 260          # first page kept, the rest skipped
     assert (config.RAW_DIR / "nigeria" / "vidSAM00001.jsonl").exists()
+
+
+def test_pick_balanced_spreads_channels_and_brands():
+    from find_videos import pick_balanced
+    rows = []
+    for i in range(6):   # big channel: 6 Samsung/Xiaomi videos with many comments
+        rows.append({"channel_id": "BIG", "brand": "Samsung" if i % 2 else "Xiaomi", "comment_count": 1000 - i})
+    rows += [{"channel_id": "SMALL", "brand": "Tecno", "comment_count": 50},
+             {"channel_id": "SMALL", "brand": "Samsung", "comment_count": 40},
+             {"channel_id": "MID", "brand": "Infinix", "comment_count": 200}]
+    df = pd.DataFrame(rows)
+    picked = df.loc[pick_balanced(df, 6)]
+    assert picked.channel_id.value_counts().max() <= 3       # BIG cannot take everything
+    assert {"SMALL", "MID"} <= set(picked.channel_id)
+    assert {"Tecno", "Infinix", "Samsung", "Xiaomi"} <= set(picked.brand)

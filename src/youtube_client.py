@@ -88,8 +88,14 @@ class YouTubeClient:
         raise RuntimeError("unreachable")
 
     # ------------------------------------------------------------- channels
-    def resolve_channel(self, handle: str = "", name: str = "", region: str = "") -> dict | None:
-        """Find a channel by @handle (1 unit) or, failing that, by name (100 units)."""
+    def resolve_channel(self, channel_id: str = "", handle: str = "", name: str = "",
+                        region: str = "") -> dict | None:
+        """Find a channel by ID or @handle (1 unit) or, failing that, by name (100 units)."""
+        if channel_id:
+            data = self._get("channels", {"part": "id,snippet,contentDetails,statistics",
+                                          "id": channel_id})
+            if data.get("items"):
+                return _channel_record(data["items"][0])
         if handle:
             data = self._get("channels", {
                 "part": "id,snippet,contentDetails,statistics",

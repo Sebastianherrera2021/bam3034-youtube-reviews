@@ -1,6 +1,7 @@
 """Step 1 - find candidate review videos for each market.
 
-Reads channels.csv (market, channel_name, handle), resolves each channel,
+Reads channels.csv (market, channel_name, handle, channel_id), resolves each
+channel (by ID, then @handle, then name search),
 scans its recent uploads and keeps phone reviews that name a brand and have
 enough comments. It pre-selects VIDEOS_PER_MARKET videos per market, spread
 across brands, and writes:
@@ -32,15 +33,27 @@ MIN_DURATION_S = 181  # anything shorter is a Short, not a review
 
 
 def pick_balanced(cands: pd.DataFrame, k: int) -> pd.Index:
-    """Round-robin over brands (most-commented video first) so no brand dominates."""
-    queues = {b: list(g.sort_values("comment_count", ascending=False).index)
-              for b, g in cands.groupby("brand")}
-    order = sorted(queues, key=lambda b: -cands.loc[queues[b][0], "comment_count"])
-    picked = []
-    while len(picked) < k and any(queues.values()):
-        for b in order:
-            if queues[b] and len(picked) < k:
-                picked.append(queues[b].pop(0))
+    """Spread the k picks over channels first, then over brands.
+
+    Channels take turns (so one big creator cannot fill the market). On its
+    turn a channel gives its most-commented video of a brand not picked yet
+    in this market, or, if every brand it covers is taken, its most-commented
+    remaining video.
+    """
+    by_channel = {c: g.sort_values("comment_count", ascending=False)
+                  for c, g in cands.groupby("channel_id")}
+    order = sorted(by_channel, key=lambda c: -by_channel[c].comment_count.sum())
+    picked, brands = [], set()
+    while len(picked) < k and any(len(g) for g in by_channel.values()):
+        for c in order:
+            g = by_channel[c]
+            if len(picked) >= k or g.empty:
+                continue
+            fresh = g[~g.brand.isin(brands)]
+            idx = (fresh if not fresh.empty else g).index[0]
+            picked.append(idx)
+            brands.add(g.loc[idx, "brand"])
+            by_channel[c] = g.drop(idx)
     return pd.Index(picked)
 
 
@@ -60,7 +73,8 @@ def main() -> None:
         for _, ch in channels.iterrows():
             region = config.MARKETS[ch.market]["region"]
             try:
-                info = client.resolve_channel(handle=ch.handle, name=ch.channel_name, region=region)
+                info = client.resolve_channel(channel_id=ch.get("channel_id", ""), handle=ch.handle,
+                                              name=ch.channel_name, region=region)
             except ApiError as e:
                 print(f"  ! {ch.channel_name}: {e}")
                 continue

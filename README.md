@@ -113,7 +113,7 @@ pull request into `main`.
 ## Folder structure
 
 ```
-channels.csv           channels per market (input of find_videos.py)
+channels.csv           channels per market: name, @handle or channel ID (input of find_videos.py)
 videos.csv             reviewed list of videos (input of collect.py)
 find_videos.py         step 1
 collect.py             step 2
