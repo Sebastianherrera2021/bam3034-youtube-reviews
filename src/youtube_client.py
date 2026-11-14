@@ -116,6 +116,25 @@ class YouTubeClient:
                     return _channel_record(full["items"][0])
         return None
 
+    def search_video_channels(self, query: str, region: str, published_after: str,
+                              language: str = "") -> list[str]:
+        """Channels that posted videos matching `query` for viewers in `region` (100 units)."""
+        params = {"part": "snippet", "q": query, "type": "video", "regionCode": region,
+                  "maxResults": 50, "publishedAfter": published_after + "T00:00:00Z"}
+        if language:
+            params["relevanceLanguage"] = language
+        data = self._get("search", params)
+        return list(dict.fromkeys(i["snippet"]["channelId"] for i in data.get("items", [])))
+
+    def channel_details(self, channel_ids: list[str]) -> list[dict]:
+        """Country, subscribers and uploads playlist of up to 50 channels per call (1 unit)."""
+        out = []
+        for i in range(0, len(channel_ids), 50):
+            data = self._get("channels", {"part": "id,snippet,contentDetails,statistics",
+                                          "id": ",".join(channel_ids[i:i + 50])})
+            out += [_channel_record(item) for item in data.get("items", [])]
+        return out
+
     def iter_uploads(self, uploads_playlist: str, max_items: int) -> Iterator[str]:
         """Yield the video IDs of a channel's most recent uploads."""
         token, seen = None, 0

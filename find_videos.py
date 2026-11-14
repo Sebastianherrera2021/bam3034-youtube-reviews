@@ -1,7 +1,8 @@
 """Step 1 - find candidate review videos for each market.
 
 Reads channels.csv (market, channel_name, handle, channel_id), resolves each
-channel (by ID, then @handle, then name search),
+channel (by ID, then @handle, then name search), adds local channels found by
+searching YouTube in every country of the market (config.MARKETS discovery),
 scans its recent uploads and keeps phone reviews that name a brand and have
 enough comments. It pre-selects VIDEOS_PER_MARKET videos per market, spread
 across brands, and writes:
@@ -57,6 +58,34 @@ def pick_balanced(cands: pd.DataFrame, k: int) -> pd.Index:
     return pd.Index(picked)
 
 
+def channel_country(info: dict, market: str) -> str:
+    """Country used in the analysis: the channel's own country when it belongs to
+    the market, otherwise the market's default (e.g. a Colombian creator whose
+    channel is registered in Panama)."""
+    m = config.MARKETS[market]
+    c = info.get("channel_country", "")
+    return c if c in m["countries"] else m["region"]
+
+
+def discover_channels(client: YouTubeClient, market: str, known: set[str]) -> list[dict]:
+    """Search review videos in every country of the market and keep the largest
+    new channels that YouTube registers in one of those countries."""
+    m = config.MARKETS[market]
+    if not m["discovery"]:
+        return []
+    found: list[str] = []
+    for country in m["countries"]:
+        for q in m["discovery"]:
+            found += client.search_video_channels(q, country, config.MIN_PUBLISHED, m["languages"][0])
+    new = [c for c in dict.fromkeys(found) if c not in known]
+    details = [d for d in client.channel_details(new)
+               if d["channel_country"] in m["countries"] and d["subscribers"] >= config.MIN_SUBSCRIBERS]
+    details = sorted(details, key=lambda d: -d["subscribers"])[:config.DISCOVERED_PER_MARKET]
+    print(f"[{market}] discovered {len(details)} new channels from {len(new)} candidates")
+    return [{"market": market, "asked_for": "", "source": "discovered", **d,
+             "country": d["channel_country"]} for d in details]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--market", choices=list(config.MARKETS), help="only this market")
@@ -70,6 +99,7 @@ def main() -> None:
 
     resolved, rows = [], []
     try:
+        # 1. channels listed by the team
         for _, ch in channels.iterrows():
             region = config.MARKETS[ch.market]["region"]
             try:
@@ -81,14 +111,22 @@ def main() -> None:
             if not info:
                 print(f"  ! {ch.channel_name}: channel not found, check the handle in channels.csv")
                 continue
-            resolved.append({"market": ch.market, "asked_for": ch.channel_name, **info})
-            print(f"[{ch.market}] {info['channel_title']} ({info['channel_country'] or 'no country'})")
+            resolved.append({"market": ch.market, "asked_for": ch.channel_name, "source": "listed",
+                             **info, "country": channel_country(info, ch.market)})
 
+        # 2. more local channels found by searching YouTube in each country of the market
+        markets = [args.market] if args.market else list(config.MARKETS)
+        for m in markets:
+            resolved += discover_channels(client, m, {r["channel_id"] for r in resolved})
+
+        # 3. recent uploads of every channel
+        for info in resolved:
+            print(f"[{info['market']}] {info['channel_title']} ({info['country']}, {info['source']})")
             ids = list(client.iter_uploads(info["uploads_playlist"], config.UPLOADS_TO_SCAN))
             for v in client.video_details(ids):
                 brands = detect_brands(v["title"])
                 rows.append({
-                    "market": ch.market, **v,
+                    "market": info["market"], "country": info["country"], **v,
                     "brand": brands[0] if brands else "",
                     "other_brands": "|".join(brands[1:]),
                     "is_review": is_review_title(v["title"]),
@@ -111,7 +149,7 @@ def main() -> None:
     for market, g in cands.groupby("market"):
         cands.loc[pick_balanced(g, config.VIDEOS_PER_MARKET), "selected"] = 1
 
-    cols = ["selected", "market", "video_id", "brand", "other_brands", "title", "channel",
+    cols = ["selected", "market", "country", "video_id", "brand", "other_brands", "title", "channel",
             "channel_id", "published_at", "comment_count", "view_count", "duration_s"]
     cands = cands[cols].sort_values(["market", "selected", "comment_count"], ascending=[True, False, False])
     cands.to_csv(config.CANDIDATES_CSV, index=False, encoding="utf-8-sig")

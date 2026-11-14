@@ -18,18 +18,33 @@ RAW_COMMENTS_CSV = DATA_DIR / "raw_comments.csv"     # hand-off file for Aakash
 DATA_CARD_MD = DATA_DIR / "data_card.md"
 
 # --- Markets ---------------------------------------------------------------
-# region = ISO code passed to the API; macro_region = level used in the report.
+# region = default country (ISO code); countries = countries whose channels may
+# be discovered for the market; macro_region = level used in the report.
+# discovery = YouTube searches (100 quota units each) run in every country of
+# the market to find more local review channels; empty means channels.csv only.
 MARKETS = {
-    "india":    {"region": "IN", "macro_region": "South Asia",    "languages": ["en"]},
-    "nepal":    {"region": "NP", "macro_region": "South Asia",    "languages": ["en"]},
-    "colombia": {"region": "CO", "macro_region": "Latin America", "languages": ["es"]},
-    "nigeria":  {"region": "NG", "macro_region": "West Africa",   "languages": ["en"]},
+    "india": {"region": "IN", "countries": ["IN"], "macro_region": "South Asia",
+              "languages": ["en"], "discovery": []},
+    "nepal": {"region": "NP", "countries": ["NP"], "macro_region": "South Asia",
+              "languages": ["en"],
+              "discovery": ["mobile review nepal", "phone review price in nepal",
+                            "smartphone review nepali", "unboxing nepal mobile"]},
+    "latin_america": {"region": "CO", "countries": ["CO", "MX", "AR", "CL", "PE"],
+                      "macro_region": "Latin America", "languages": ["es"],
+                      "discovery": ["reseña celular", "review celular en español",
+                                    "análisis smartphone"]},
+    "nigeria": {"region": "NG", "countries": ["NG"], "macro_region": "West Africa",
+                "languages": ["en"], "discovery": []},
 }
+DISCOVERED_PER_MARKET = 10    # largest new channels kept per market
+MIN_SUBSCRIBERS = 5_000       # discovered channels smaller than this are skipped
 
 # --- Collection targets ----------------------------------------------------
 TARGET_PER_MARKET = 2000      # proposal: about 2,000 comments per market
-VIDEOS_PER_MARKET = 12        # how many videos find_videos.py pre-selects
+VIDEOS_PER_MARKET = 16        # how many videos find_videos.py pre-selects
 MAX_SHARE_PER_VIDEO = 0.25    # no single video may give more than 25% of a market
+MAX_SHARE_PER_CHANNEL = 0.35  # no channel may give more than 35% of a market,
+                              # unless the market cannot reach its target otherwise
 MIN_COMMENTS_PER_VIDEO = 40   # skip videos with too few comments
 MIN_PUBLISHED = "2022-01-01"  # older reviews describe phones no longer sold
 UPLOADS_TO_SCAN = 300         # recent uploads checked per channel

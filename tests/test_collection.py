@@ -278,3 +278,25 @@ def test_interleave_channels():
     v = pd.DataFrame({"video_id": list("abcde"), "channel": ["BIG"] * 4 + ["SMALL"],
                       "channel_id": ["B"] * 4 + ["S"]})
     assert list(interleave_channels(v).video_id[:2]) == ["a", "e"]
+
+
+def test_channel_cap_spreads_comments(project, monkeypatch):
+    """One big channel cannot fill a market while other channels have comments."""
+    import collect
+    monkeypatch.setattr(config, "TARGET_PER_MARKET", 300)
+    monkeypatch.setattr(config, "MAX_SHARE_PER_CHANNEL", 0.35)   # 105 per channel
+    monkeypatch.setattr(config, "MAX_SHARE_PER_VIDEO", 1.0)
+    pd.DataFrame([
+        {"market": "nigeria", "video_id": "vidSAM00001", "brand": "Samsung", "channel": "Big", "channel_id": "UC_BIG", "title": "t"},
+        {"market": "nigeria", "video_id": "vidRED00001", "brand": "Xiaomi", "channel": "Big", "channel_id": "UC_BIG", "title": "t"},
+        {"market": "nigeria", "video_id": "vidTEC00001", "brand": "Tecno", "channel": "Small", "channel_id": "UC_SMALL", "title": "t"},
+    ]).to_csv(config.VIDEOS_CSV, index=False)
+    _use_fake(monkeypatch, FakeSession())
+    monkeypatch.setattr(sys, "argv", ["collect.py"])
+    collect.main()
+    df = pd.read_csv(config.RAW_COMMENTS_CSV)
+    c = df[~df.is_creator]
+    # Small channel only has ~90 comments, so the second pass lets Big fill the rest
+    assert c.groupby("channel").size()["Small"] > 50
+    assert len(c) == 300
+    assert "country" in df and set(df.country) == {"NG"}

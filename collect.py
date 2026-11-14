@@ -87,28 +87,53 @@ def interleave_channels(videos: pd.DataFrame) -> pd.DataFrame:
 
 
 def collect_market(client: YouTubeClient, market: str, videos: pd.DataFrame) -> int:
+    """Collect until the market target, spreading comments over videos and channels.
+
+    First pass: no channel may exceed MAX_SHARE_PER_CHANNEL of the target.
+    Second pass, only if the market is still short: the videos skipped by that
+    rule are collected too, so the target is met when the data allows it.
+    """
     videos = interleave_channels(videos)
     cap = per_video_cap(len(videos))
+    ch_cap = int(config.TARGET_PER_MARKET * config.MAX_SHARE_PER_CHANNEL)
+    key = "channel_id" if "channel_id" in videos and videos.channel_id.ne("").all() else "channel"
+    per_channel: dict[str, int] = {}
     total = 0
-    print(f"\n[{market}] {len(videos)} videos, target {config.TARGET_PER_MARKET}, cap {cap} per video")
-    for _, v in videos.iterrows():
-        if total >= config.TARGET_PER_MARKET:
-            break
-        path = video_file(market, v.video_id)
-        if path.exists():
-            n = count_lines(path)
-            print(f"  = {v.video_id} already saved ({n})")
-        else:
-            try:
-                n = collect_video(client, market, v.video_id, min(cap, config.TARGET_PER_MARKET - total),
-                                  channel_id=v.get("channel_id", ""))
-                print(f"  + {v.video_id} {n:>4} comments  {str(v.get('title', ''))[:60]}")
-            except ApiError as e:
-                if e.reason in SKIP_REASONS:
-                    print(f"  - {v.video_id} skipped ({e.reason}); see data/logs/errors.csv")
+    print(f"\n[{market}] {len(videos)} videos, target {config.TARGET_PER_MARKET}, "
+          f"cap {cap} per video and {ch_cap} per channel")
+    skipped = []
+    for pass_no in (1, 2):
+        todo = videos if pass_no == 1 else skipped
+        if pass_no == 2:
+            if total >= config.TARGET_PER_MARKET or not len(skipped):
+                break
+            print(f"  second pass: market short ({total}), relaxing the channel cap")
+        for _, v in (todo.iterrows() if pass_no == 1 else iter(todo)):
+            if total >= config.TARGET_PER_MARKET:
+                break
+            ch = v[key]
+            room = config.TARGET_PER_MARKET - total
+            if pass_no == 1:
+                if per_channel.get(ch, 0) >= ch_cap:
+                    skipped.append((None, v))
                     continue
-                raise
-        total += n
+                room = min(room, ch_cap - per_channel.get(ch, 0))
+            path = video_file(market, v.video_id)
+            if path.exists():
+                n = count_lines(path)
+                print(f"  = {v.video_id} already saved ({n})")
+            else:
+                try:
+                    n = collect_video(client, market, v.video_id, min(cap, room),
+                                      channel_id=v.get("channel_id", ""))
+                    print(f"  + {v.video_id} {n:>4} comments  {str(v.get('title', ''))[:60]}")
+                except ApiError as e:
+                    if e.reason in SKIP_REASONS:
+                        print(f"  - {v.video_id} skipped ({e.reason}); see data/logs/errors.csv")
+                        continue
+                    raise
+            per_channel[ch] = per_channel.get(ch, 0) + n
+            total += n
     status = "OK" if total >= config.TARGET_PER_MARKET else "SHORT - add videos to videos.csv"
     print(f"  {market}: {total} comments [{status}]")
     return total
@@ -128,12 +153,13 @@ def build_dataset(videos: pd.DataFrame) -> pd.DataFrame:
         return pd.DataFrame()
 
     df = pd.DataFrame(records)
-    meta = videos[["video_id", "market", "brand", "channel", "title"]].rename(columns={"title": "video_title"})
+    if "country" not in videos:
+        videos = videos.assign(country=videos.market.map(lambda m: config.MARKETS[m]["region"]))
+    meta = videos[["video_id", "market", "country", "brand", "channel", "title"]].rename(columns={"title": "video_title"})
     df = df.merge(meta, on="video_id", how="left")
     if "is_creator" not in df:
         df["is_creator"] = False
     df["is_creator"] = df.is_creator.fillna(False).astype(bool)
-    df["region"] = df.market.map(lambda m: config.MARKETS[m]["region"])
     df["macro_region"] = df.market.map(lambda m: config.MARKETS[m]["macro_region"])
 
     before = len(df)
@@ -147,7 +173,7 @@ def build_dataset(videos: pd.DataFrame) -> pd.DataFrame:
     print(f"\nDataset: {before} rows -> {len(df)} after removing empty and duplicate comment IDs "
           f"({int(df.dup_text_in_video.sum())} repeated texts flagged)")
 
-    cols = ["comment_id", "market", "region", "macro_region", "channel", "video_id", "video_title",
+    cols = ["comment_id", "market", "country", "macro_region", "channel", "video_id", "video_title",
             "brand", "text", "published_at", "like_count", "reply_count", "is_reply", "parent_id",
             "is_creator", "dup_text_in_video"]
     return df[cols].reset_index(drop=True)
@@ -161,6 +187,8 @@ def write_data_card(df: pd.DataFrame, units: int) -> None:
              "Author names and author channel IDs are not stored.", "",
              "## Comments by market", "",
              df.groupby(["macro_region", "market"]).size().rename("comments").to_frame().to_markdown(), "",
+             "## Comments by market and channel country", "",
+             pd.crosstab(df.country, df.market, margins=True).to_markdown(), "",
              "## Comments by market and brand", "",
              pd.crosstab(df.brand, df.market, margins=True).to_markdown(), "",
              "## Videos and channels by market", "",
