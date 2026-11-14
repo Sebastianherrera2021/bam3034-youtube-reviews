@@ -3,7 +3,9 @@
 BAM-3034 Sentiment Analysis & Text Mining - Sebastian, Aakash, Bibidh, Wesley.
 
 The pipeline turns YouTube comments on smartphone reviews from India, Nepal,
-Colombia and Nigeria into reputation scores by brand, aspect and market.
+Latin America (Colombia and Mexico) and Nigeria into reputation scores by brand,
+aspect and market. Current data: 7,952 customer comments from 52 videos and 23
+channels (data/raw_comments.csv), with XLM-T suggestions in data/xlmt_labels.csv.
 
 ```
 collect (Sebastian) -> clean + aspects (Aakash) -> sentiment (Bibidh) -> scores + charts (Wesley)
@@ -33,8 +35,8 @@ python -m pytest -q          :: offline tests, should all pass
 `.env` is in `.gitignore`: never commit it or paste the key in the group chat.
 
 Quota: 10,000 free units per day. Reading 100 comments costs 1 unit, so the
-full 8,000-comment dataset needs well under 500 units. Only a channel search
-by name costs 100 units (used when `channels.csv` has no handle).
+full dataset needs under 100 units. Searches cost 100 units each: channel
+discovery and name look-ups used about 2,300 units in the last run.
 
 ## 3. Collect the data
 
@@ -75,6 +77,13 @@ Add the key once as a repo secret: *Settings -> Secrets and variables -> Actions
 -> New repository secret*, name `YOUTUBE_API_KEY`. Then in the *Actions* tab run
 **Collect YouTube comments** with `step = find`, review the `videos.csv` it
 commits, and run it again with `step = collect`. Results are committed to the repo.
+
+### Model-assisted annotation
+
+`python prelabel.py` (or the workflow with `step = prelabel`) runs XLM-T on every
+customer comment and writes `data/xlmt_labels.csv`: suggestions for the
+hand-labelling sheets and silver labels for training. Never use them to evaluate.
+Needs `pip install -r requirements-models.txt` (about 27 minutes on 2 CPUs).
 
 ## 4. Contracts for the other stages
 
