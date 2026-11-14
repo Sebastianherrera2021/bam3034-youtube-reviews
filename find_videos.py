@@ -104,7 +104,8 @@ def main() -> None:
 
     df = pd.DataFrame(rows).drop_duplicates("video_id")
     ok = (df.brand != "") & df.is_review & (df.duration_s >= MIN_DURATION_S) \
-        & (df.comment_count >= config.MIN_COMMENTS_PER_VIDEO)
+        & (df.comment_count >= config.MIN_COMMENTS_PER_VIDEO) \
+        & (df.published_at >= config.MIN_PUBLISHED)
     cands = df[ok].copy()
     cands["selected"] = 0
     for market, g in cands.groupby("market"):

@@ -31,6 +31,7 @@ TARGET_PER_MARKET = 2000      # proposal: about 2,000 comments per market
 VIDEOS_PER_MARKET = 12        # how many videos find_videos.py pre-selects
 MAX_SHARE_PER_VIDEO = 0.25    # no single video may give more than 25% of a market
 MIN_COMMENTS_PER_VIDEO = 40   # skip videos with too few comments
+MIN_PUBLISHED = "2022-01-01"  # older reviews describe phones no longer sold
 UPLOADS_TO_SCAN = 300         # recent uploads checked per channel
 INCLUDE_REPLIES = True        # replies are opinions too; flagged with is_reply
 
