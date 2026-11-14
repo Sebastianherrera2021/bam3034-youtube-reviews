@@ -11,11 +11,11 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "find = choose videos, collect = download comments"
+        description: "find = choose videos, collect = download comments, prelabel = XLM-T suggestions"
         required: true
         default: find
         type: choice
-        options: [find, collect]
+        options: [find, collect, prelabel]
       market:
         description: "Only one market (leave empty for all)"
         required: false
@@ -38,6 +38,17 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      - name: Install model packages
+        if: inputs.step == 'prelabel'
+        run: pip install -r requirements-models.txt
+
+      - name: Cache the XLM-T model
+        if: inputs.step == 'prelabel'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-xlmt-v1
+
       - name: Offline tests
         run: python -m pytest -q
 
@@ -52,6 +63,10 @@ jobs:
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python collect.py ${{ inputs.market && format('--market {0}', inputs.market) || '' }}
+
+      - name: Pre-label with XLM-T
+        if: inputs.step == 'prelabel'
+        run: python prelabel.py
 
       # Per-video files are not committed; keep them as a download so a later
       # run or a teammate can rebuild raw_comments.csv.
