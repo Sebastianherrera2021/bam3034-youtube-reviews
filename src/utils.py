@@ -51,7 +51,10 @@ def _find(text: str, patterns: list) -> list[str]:
 
 
 def is_review_title(title: str) -> bool:
+    """A phone review: a review keyword and no accessory, device or service word."""
     t = (title or "").lower()
+    if any(_alias_regex(k.strip()).search(t) for k in config.NON_PHONE_KEYWORDS):
+        return False
     return any(_alias_regex(k).search(t) for k in config.REVIEW_KEYWORDS)
 
 

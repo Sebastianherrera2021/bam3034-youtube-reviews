@@ -149,6 +149,9 @@ def test_brand_detection():
 def test_review_title_and_duration():
     assert is_review_title("Samsung A57 Review: Buy or Skip?")
     assert is_review_title("Reseña Xiaomi 15T: lo bueno y lo malo")
+    assert not is_review_title("Pixel Buds Pro 2 review")
+    assert not is_review_title("Spotify vs Apple Music vs YouTube Music: Comparativa 2025")
+    assert detect_brands("Use mi PS5 como una PC") == []
     assert not is_review_title("My studio tour")
     assert duration_seconds("PT1M52S") == 112
     assert duration_seconds("PT1H2M") == 3720

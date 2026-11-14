@@ -55,7 +55,7 @@ INCLUDE_REPLIES = True        # replies are opinions too; flagged with is_reply
 BRANDS = {
     "Samsung":  ["samsung", "galaxy"],
     "Apple":    ["apple", "iphone"],
-    "Xiaomi":   ["xiaomi", "redmi", "poco", "mi"],
+    "Xiaomi":   ["xiaomi", "redmi", "poco"],   # not "mi": it is "my" in Spanish
     "Tecno":    ["tecno", "camon", "pova", "phantom", "spark"],
     "Infinix":  ["infinix", "hot", "zero", "note"],
     "itel":     ["itel"],
@@ -74,7 +74,16 @@ BRANDS = {
 # Aliases that are also ordinary words. They only decide the brand when no
 # strong alias (a real brand or line name) appears, so "note" alone in
 # "Redmi Note 15" still gives Xiaomi.
-WEAK_ALIASES = {"mi", "hot", "zero", "note", "spark", "moto", "reno", "nord"}
+WEAK_ALIASES = {"hot", "zero", "note", "spark", "moto", "reno", "nord"}
+
+# Words that mark a video as NOT a phone review (accessories, other devices,
+# services), checked in the title in English and Spanish.
+NON_PHONE_KEYWORDS = [
+    "buds", "earbuds", "airpods", "headphones", "audífonos", "audifonos", "auriculares",
+    "watch", "smartwatch", "reloj", "band ", "tablet", "ipad", "laptop", "macbook", "notebook",
+    "ps5", "playstation", "xbox", "nintendo", "consola", "tv", "televisor", "monitor",
+    "music", "spotify", "netflix", "charger", "cargador", "power bank", "speaker", "parlante",
+]
 
 # Words that mark a video as a phone review (English and Spanish).
 REVIEW_KEYWORDS = [
