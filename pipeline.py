@@ -39,18 +39,47 @@ def _stage(module: str):
         raise
 
 
-def classify(text: str) -> str:
-    """Feature 3: sentiment of any new comment. Never crashes on odd input."""
-    if not isinstance(text, str) or not text.strip():
-        return "neutral"  # empty input is handled, not an error (report Table 6)
-    pre, model = _stage("preprocess"), _stage("model")
-    if model is None:
-        raise RuntimeError("src/model.py is not ready yet (Bibidh's stage).")
-    cleaned = pre.clean_text(text) if pre else text
-    label = model.predict([cleaned or text])[0]
+MAX_CHARS = 5000  # longer input is cut; YouTube comments are at most 10,000 characters
+
+
+def active_model():
+    """Bibidh's model when it exists, otherwise the temporary VADER baseline."""
+    return _stage("model") or importlib.import_module("src.baseline")
+
+
+def classify_detailed(text) -> dict:
+    """Feature 3 with the reason behind the answer, for the app and Table 6.
+
+    Any input is accepted: None, numbers, empty strings, only emojis, very long
+    text. Input with nothing to judge is reported as neutral, never an error.
+    """
+    if text is None:
+        text = ""
+    if not isinstance(text, str):
+        text = str(text)
+    raw = text.strip()[:MAX_CHARS]
+    if not raw:
+        return {"label": "neutral", "model": "rule: empty input", "clean_text": ""}
+
+    pre = _stage("preprocess")
+    cleaned = (pre.clean_text(raw) if pre else raw) or ""
+    if not any(ch.isalpha() for ch in cleaned) and not _has_emoji(cleaned):
+        return {"label": "neutral", "model": "rule: no words to judge", "clean_text": cleaned}
+
+    model = active_model()
+    label = model.predict([cleaned])[0]
     if label not in LABELS:
         raise ValueError(f"model returned {label!r}, expected one of {LABELS}")
-    return label
+    return {"label": label, "model": getattr(model, "NAME", model.__name__), "clean_text": cleaned}
+
+
+def classify(text) -> str:
+    """Sentiment of any new comment: 'positive', 'negative' or 'neutral'."""
+    return classify_detailed(text)["label"]
+
+
+def _has_emoji(text: str) -> bool:
+    return any(ord(ch) >= 0x2600 for ch in text)
 
 
 def run_pipeline() -> None:
@@ -64,10 +93,8 @@ def run_pipeline() -> None:
     df = pre.preprocess(df)
     df.to_csv(config.DATA_DIR / "clean_comments.csv", index=False, encoding="utf-8-sig")
 
-    model = _stage("model")
-    if model is None:
-        print("Skip: src/model.py not ready (Bibidh)")
-        return
+    model = active_model()
+    print(f"Classifying with {getattr(model, 'NAME', model.__name__)}")
     df["sentiment"] = model.predict(df["clean_text"].fillna("").tolist())
     df.to_csv(config.DATA_DIR / "scored_comments.csv", index=False, encoding="utf-8-sig")
 

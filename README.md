@@ -19,7 +19,7 @@ cd bam3034-project
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest -q          :: 5 offline tests, should all pass
+python -m pytest -q          :: offline tests, should all pass
 ```
 
 ## 2. Get a YouTube Data API key (one per person is fine)
@@ -91,7 +91,22 @@ python pipeline.py                                   :: whole pipeline
 python pipeline.py --text "battery is great, camera is bad"   :: classify one comment
 ```
 
-## 5. Put it on GitHub
+## 5. The application and report Table 6
+
+```bat
+pip install -r requirements-app.txt
+streamlit run app.py          :: classify a comment, explore the data, see the scores
+python make_table6.py         :: writes outputs/table6.md for the report
+```
+
+Until `src/model.py` exists the app uses a temporary VADER baseline
+(`src/baseline.py`); it switches to Bibidh's model automatically. Every input
+in `src/table6_cases.py` (empty, None, emojis only, a URL, 16,000 characters,
+Spanish, code-mixed, sarcasm...) is tested in `tests/test_inputs.py`, which is
+the evidence for the rubric line "works for all the inputs". Run
+`make_table6.py` again with the final model before writing the report.
+
+## 6. Put it on GitHub
 
 1. On <https://github.com/new> create a **private** repo, e.g. `bam3034-youtube-reviews`, without a README.
 2. In this folder:
@@ -117,7 +132,9 @@ channels.csv           channels per market: name, @handle or channel ID (input o
 videos.csv             reviewed list of videos (input of collect.py)
 find_videos.py         step 1
 collect.py             step 2
-pipeline.py            application entry point
+pipeline.py            application logic: classify(text) and run_pipeline()
+app.py                 Streamlit interface
+make_table6.py         report Table 6 from the current classifier
 src/config.py          markets, brands, targets, paths
 src/youtube_client.py  API wrapper with quota count, retries and error log
 src/utils.py           brand detection, review-title filter, helpers
