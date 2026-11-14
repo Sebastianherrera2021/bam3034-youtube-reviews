@@ -271,3 +271,10 @@ def test_pick_balanced_spreads_channels_and_brands():
     assert picked.channel_id.value_counts().max() <= 3       # BIG cannot take everything
     assert {"SMALL", "MID"} <= set(picked.channel_id)
     assert {"Tecno", "Infinix", "Samsung", "Xiaomi"} <= set(picked.brand)
+
+
+def test_interleave_channels():
+    from collect import interleave_channels
+    v = pd.DataFrame({"video_id": list("abcde"), "channel": ["BIG"] * 4 + ["SMALL"],
+                      "channel_id": ["B"] * 4 + ["S"]})
+    assert list(interleave_channels(v).video_id[:2]) == ["a", "e"]

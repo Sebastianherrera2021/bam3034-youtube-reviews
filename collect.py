@@ -79,7 +79,15 @@ def collect_video(client: YouTubeClient, market: str, video_id: str, cap: int,
     return n
 
 
+def interleave_channels(videos: pd.DataFrame) -> pd.DataFrame:
+    """Order videos so channels take turns; small channels are not left for last."""
+    key = "channel_id" if "channel_id" in videos and videos.channel_id.ne("").all() else "channel"
+    turn = videos.groupby(key).cumcount()
+    return videos.assign(_turn=turn).sort_values("_turn", kind="stable").drop(columns="_turn")
+
+
 def collect_market(client: YouTubeClient, market: str, videos: pd.DataFrame) -> int:
+    videos = interleave_channels(videos)
     cap = per_video_cap(len(videos))
     total = 0
     print(f"\n[{market}] {len(videos)} videos, target {config.TARGET_PER_MARKET}, cap {cap} per video")
