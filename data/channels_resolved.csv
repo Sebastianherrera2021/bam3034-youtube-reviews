@@ -1,21 +1,37 @@
-market,asked_for,channel_id,channel_title,channel_country,subscribers,uploads_playlist
-india,Geekyranjit,UCO2WJZKQoDW4Te6NHx4KfTg,Geekyranjit,IN,3330000,UUO2WJZKQoDW4Te6NHx4KfTg
-india,Beebom,UCvpfclapgcuJo0M_x65pfRw,Beebom,IN,3570000,UUvpfclapgcuJo0M_x65pfRw
-india,C4ETech,UClVIlK8QHZ2PFkXF97bA0lg,C4ETech English,IN,1830000,UUlVIlK8QHZ2PFkXF97bA0lg
-india,Trakin Tech English,UCn7DATpF0Nk-YJmjw4gMwfg,Trakin Tech English,IN,885000,UUn7DATpF0Nk-YJmjw4gMwfg
-india,MySmartPrice,UCKO4P-n6MXW-TbGxOpYROSQ,MySmartPrice,IN,1020000,UUKO4P-n6MXW-TbGxOpYROSQ
-india,Gadgets 360,UCx5e1u7BX0aKwEj3sdYXdXg,Gadgets 360,IN,857000,UUx5e1u7BX0aKwEj3sdYXdXg
-india,GadgetsToUse,UCk3eWT8H_Hyon__NqbiNqUg,GadgetsToUse,IN,980000,UUk3eWT8H_Hyon__NqbiNqUg
-nepal,GadgetByte Nepali,UCNBOwzQRaNho7OUZa7bFbDA,GadgetByte Nepali,NP,480000,UUNBOwzQRaNho7OUZa7bFbDA
-nepal,TechPana,UCAr_Ev0xCWf3iuag9KWuvLw,TechPana,NP,249000,UUAr_Ev0xCWf3iuag9KWuvLw
-nepal,Gadgets In Nepal,UCjcKULZUBw62jQwjT31XWFQ,Gadgets In Nepal,NP,33900,UUjcKULZUBw62jQwjT31XWFQ
-nepal,TechSathi,UCSTvkKdAoil4hX49cS35RWg,TechSathi,NP,27400,UUSTvkKdAoil4hX49cS35RWg
-colombia,TP Resurrection,UC7bB2twFWCiFWNOfj2Xb06g,TP Resurrection,PA,2090000,UU7bB2twFWCiFWNOfj2Xb06g
-colombia,Charlie Alvarez,UCqqnp5Fd1YOK_Ca9lq6VU0g,Charlie Alvarez,CO,182000,UUqqnp5Fd1YOK_Ca9lq6VU0g
-colombia,Cris Espinosa Tecnologia,UCa7dsdHnI3-r9RuhjlnpVFw,Cris Espinosa | Tecnología,CO,8520,UUa7dsdHnI3-r9RuhjlnpVFw
-colombia,MartinTech,UCdDE2NmlFI5CQdJ301Lbluw,MartinTech,CO,4140,UUdDE2NmlFI5CQdJ301Lbluw
-nigeria,Fisayo Fosudo,UCWHECOBvlhosLKVTHvw-3qw,Fisayo Fosudo,NG,796000,UUWHECOBvlhosLKVTHvw-3qw
-nigeria,Valor Reviews,UCaOV1eBHFLl18kH1bR0FmTA,Valor Reviews,NG,657000,UUaOV1eBHFLl18kH1bR0FmTA
-nigeria,Fred's Tech Hub,UCKRXnFFBMx6aqWGzkko7QdA,FRED'S TECH HUB,NG,490000,UUKRXnFFBMx6aqWGzkko7QdA
-nigeria,MissTechy,UCvJPzy2fBttn3aoRqVB2eHQ,MissTechy,NG,29800,UUvJPzy2fBttn3aoRqVB2eHQ
-nigeria,Oscarmini,UCeHgwTcKWbZhCNmdS96kTPA,Oscarmini,,146000,UUeHgwTcKWbZhCNmdS96kTPA
+market,asked_for,source,channel_id,channel_title,channel_country,subscribers,uploads_playlist,country
+india,Geekyranjit,listed,UCO2WJZKQoDW4Te6NHx4KfTg,Geekyranjit,IN,3330000,UUO2WJZKQoDW4Te6NHx4KfTg,IN
+india,Beebom,listed,UCvpfclapgcuJo0M_x65pfRw,Beebom,IN,3570000,UUvpfclapgcuJo0M_x65pfRw,IN
+india,C4ETech,listed,UClVIlK8QHZ2PFkXF97bA0lg,C4ETech English,IN,1830000,UUlVIlK8QHZ2PFkXF97bA0lg,IN
+india,Trakin Tech English,listed,UCn7DATpF0Nk-YJmjw4gMwfg,Trakin Tech English,IN,885000,UUn7DATpF0Nk-YJmjw4gMwfg,IN
+india,MySmartPrice,listed,UCKO4P-n6MXW-TbGxOpYROSQ,MySmartPrice,IN,1020000,UUKO4P-n6MXW-TbGxOpYROSQ,IN
+india,Gadgets 360,listed,UCx5e1u7BX0aKwEj3sdYXdXg,Gadgets 360,IN,857000,UUx5e1u7BX0aKwEj3sdYXdXg,IN
+india,GadgetsToUse,listed,UCk3eWT8H_Hyon__NqbiNqUg,GadgetsToUse,IN,980000,UUk3eWT8H_Hyon__NqbiNqUg,IN
+nepal,GadgetByte Nepali,listed,UCNBOwzQRaNho7OUZa7bFbDA,GadgetByte Nepali,NP,480000,UUNBOwzQRaNho7OUZa7bFbDA,NP
+nepal,TechPana,listed,UCAr_Ev0xCWf3iuag9KWuvLw,TechPana,NP,249000,UUAr_Ev0xCWf3iuag9KWuvLw,NP
+nepal,Gadgets In Nepal,listed,UCjcKULZUBw62jQwjT31XWFQ,Gadgets In Nepal,NP,33900,UUjcKULZUBw62jQwjT31XWFQ,NP
+nepal,TechSathi,listed,UCSTvkKdAoil4hX49cS35RWg,TechSathi,NP,27400,UUSTvkKdAoil4hX49cS35RWg,NP
+latin_america,TP Resurrection,listed,UC7bB2twFWCiFWNOfj2Xb06g,TP Resurrection,PA,2090000,UU7bB2twFWCiFWNOfj2Xb06g,CO
+latin_america,Charlie Alvarez,listed,UCqqnp5Fd1YOK_Ca9lq6VU0g,Charlie Alvarez,CO,182000,UUqqnp5Fd1YOK_Ca9lq6VU0g,CO
+latin_america,Cris Espinosa Tecnologia,listed,UCa7dsdHnI3-r9RuhjlnpVFw,Cris Espinosa | Tecnología,CO,8520,UUa7dsdHnI3-r9RuhjlnpVFw,CO
+latin_america,MartinTech,listed,UCdDE2NmlFI5CQdJ301Lbluw,MartinTech,CO,4140,UUdDE2NmlFI5CQdJ301Lbluw,CO
+nigeria,Fisayo Fosudo,listed,UCWHECOBvlhosLKVTHvw-3qw,Fisayo Fosudo,NG,796000,UUWHECOBvlhosLKVTHvw-3qw,NG
+nigeria,Valor Reviews,listed,UCaOV1eBHFLl18kH1bR0FmTA,Valor Reviews,NG,657000,UUaOV1eBHFLl18kH1bR0FmTA,NG
+nigeria,Fred's Tech Hub,listed,UCKRXnFFBMx6aqWGzkko7QdA,FRED'S TECH HUB,NG,490000,UUKRXnFFBMx6aqWGzkko7QdA,NG
+nigeria,MissTechy,listed,UCvJPzy2fBttn3aoRqVB2eHQ,MissTechy,NG,29800,UUvJPzy2fBttn3aoRqVB2eHQ,NG
+nigeria,Oscarmini,listed,UCeHgwTcKWbZhCNmdS96kTPA,Oscarmini,,146000,UUeHgwTcKWbZhCNmdS96kTPA,NG
+nepal,,discovered,UCskj1U7tvN6m7sZP7FAPpyQ,Pratima Adhikari,NP,798000,UUskj1U7tvN6m7sZP7FAPpyQ,NP
+nepal,,discovered,UC39jkGSGKWB1Y-9pY5-8Irw,TechLekh Nepali,NP,84400,UU39jkGSGKWB1Y-9pY5-8Irw,NP
+nepal,,discovered,UCaMXtHWJkYpKJGmnwTeTN5A,Sanjeev Pandey,NP,47200,UUaMXtHWJkYpKJGmnwTeTN5A,NP
+nepal,,discovered,UCVQcKfiNoF1fAVxPOsXQoZA,Tec Nepal,NP,36500,UUVQcKfiNoF1fAVxPOsXQoZA,NP
+nepal,,discovered,UCiAVUpAerwrIR4YZ5Pi_41Q,Patra Sahitya,NP,6150,UUiAVUpAerwrIR4YZ5Pi_41Q,NP
+nepal,,discovered,UCmQ9bi7nTwPA7RsahF8XRTA,biptech,NP,5180,UUmQ9bi7nTwPA7RsahF8XRTA,NP
+latin_america,,discovered,UCxz7sBKlpcpyCiPwXupRymw,Isa Marcial,MX,4840000,UUxz7sBKlpcpyCiPwXupRymw,MX
+latin_america,,discovered,UCVMpxgVy6eoMD8HrZa68K2w,Carlos Vassan,MX,2420000,UUVMpxgVy6eoMD8HrZa68K2w,MX
+latin_america,,discovered,UCwGX2cE21VPBEJ49hcprP9w,SupraPixel,AR,2280000,UUwGX2cE21VPBEJ49hcprP9w,AR
+latin_america,,discovered,UCvSGnE0qHDC-zADUCt-dC5A,Charlypi,MX,763000,UUvSGnE0qHDC-zADUCt-dC5A,MX
+latin_america,,discovered,UC3TY35FI7vZM_iUjyPa_r0w,ELVICTV,CO,670000,UU3TY35FI7vZM_iUjyPa_r0w,CO
+latin_america,,discovered,UCEULdhShHv1CdnqV-Pd1BvA,Facu Peralta,AR,607000,UUEULdhShHv1CdnqV-Pd1BvA,AR
+latin_america,,discovered,UC8JqDxlYSJT1Yaf41hCrX-g,El Santi PC,CO,522000,UU8JqDxlYSJT1Yaf41hCrX-g,CO
+latin_america,,discovered,UC3ADXiwo-hb6tIT6_Bm4NIA,TecnoTV,MX,489000,UU3ADXiwo-hb6tIT6_Bm4NIA,MX
+latin_america,,discovered,UCckSKcvtgBDZe7d-0xkNRiw,XalTech,MX,488000,UUckSKcvtgBDZe7d-0xkNRiw,MX
+latin_america,,discovered,UCYcNkDpuCR9tG1OOcaxBcqA,El Profe Jorge,CO,436000,UUYcNkDpuCR9tG1OOcaxBcqA,CO

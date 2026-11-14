@@ -1,49 +1,65 @@
-﻿market,video_id,brand,other_brands,title,channel,channel_id,published_at,comment_count,view_count,duration_s
-colombia,klD-Z4W3pqM,Samsung,,Galaxy A57 tras 6 meses: ¿Ahora SÍ vale la pena comprarlo?,TP Resurrection,UC7bB2twFWCiFWNOfj2Xb06g,2026-08-02T22:41:21Z,558,20634,587
-colombia,ahyjgCts600,Samsung,Xiaomi,Galaxy S26 Ultra vs POCO F8 Ultra: ESTÉ gana en TODO menos en UNA cosa,TP Resurrection,UC7bB2twFWCiFWNOfj2Xb06g,2026-07-23T03:47:51Z,416,19823,623
-colombia,aWEMx3OHuUY,Xiaomi,,POCO X8 Power vs X8 Pro: ¿batería o potencia?,TP Resurrection,UC7bB2twFWCiFWNOfj2Xb06g,2026-09-07T01:42:11Z,410,51873,756
-colombia,hTwIXq4Lgng,Xiaomi,,Me equivoqué con el POCO X7 Pro 😱 | 7 meses después descubrí la VERDAD... Review DEFINITIVA,TP Resurrection,UC7bB2twFWCiFWNOfj2Xb06g,2025-09-16T02:40:45Z,342,100982,512
-colombia,q93AXRlecAk,Motorola,,Moto Edge 60 Fusion vs Moto G86: el que te conviene depende de UNA sola cosa y es fácil saberlo,TP Resurrection,UC7bB2twFWCiFWNOfj2Xb06g,2026-06-13T03:29:02Z,310,43520,565
-colombia,trRq6Mo8Ge8,Motorola,,"Moto G86 primeras impresiones 2026: precio real, batería, G86 Power vs normal y si vale la pena",TP Resurrection,UC7bB2twFWCiFWNOfj2Xb06g,2025-12-21T03:18:39Z,280,89363,483
-colombia,9Tx1znUEQAw,Samsung,,Galaxy S26 FE vs A57: Samsung te cobra más… pero mira lo que es IGUAL,TP Resurrection,UC7bB2twFWCiFWNOfj2Xb06g,2026-10-15T17:34:21Z,236,51672,857
-colombia,e4ac3C_viUA,Infinix,Xiaomi,Infinix GT 30 Pro ¿MEJOR que el POCO X7 Pro? La verdad sobre su POTENCIA y si vale la pena comprarlo,TP Resurrection,UC7bB2twFWCiFWNOfj2Xb06g,2025-12-05T03:52:18Z,218,45304,512
-colombia,OcKkCn4s6kg,Xiaomi,,POCO X8 Pro vs POCO X7 Pro: ¡NO TE EQUIVOQUES! El nuevo esconde algo,TP Resurrection,UC7bB2twFWCiFWNOfj2Xb06g,2026-10-30T15:00:24Z,211,30647,861
-colombia,lF1wIVruxFM,Samsung,,La VERDAD del Galaxy A56 después de 7 MESES de USO! ¿Aun vale la pena?,TP Resurrection,UC7bB2twFWCiFWNOfj2Xb06g,2025-11-07T04:20:17Z,204,88493,487
-colombia,Y2PCA5c9jig,Realme,,"Este celular es una maquina, mira lo que hace  | realme 14 5G | Review",Cris Espinosa | Tecnología,UCa7dsdHnI3-r9RuhjlnpVFw,2025-05-07T00:57:49Z,93,13847,221
-colombia,2zniU9Jy2J0,Apple,,Review Apple Watch Series 11 en Español - ¿Vale la pena ?,Cris Espinosa | Tecnología,UCa7dsdHnI3-r9RuhjlnpVFw,2025-11-24T01:54:56Z,43,55249,385
-india,AqjGp0gFfEQ,Nothing,,Nothing Phone (1) Unboxing Initial Impression & Overview,Geekyranjit,UCO2WJZKQoDW4Te6NHx4KfTg,2022-07-12T15:30:12Z,2834,1046966,870
-india,pvrpXph0FW8,Google,,Google Pixel 6a Unboxing & Overview | I liked it but...,Geekyranjit,UCO2WJZKQoDW4Te6NHx4KfTg,2022-07-21T17:00:24Z,1612,507230,825
-india,C5CbWhj0g7g,OnePlus,,OnePlus 15R Review & Comparison vs OnePlus 13R – Flagship Killer is Back?,Trakin Tech English,UCn7DATpF0Nk-YJmjw4gMwfg,2025-12-17T15:00:30Z,774,192455,972
-india,CvqwppnCQ_s,Oppo,Vivo,OPPO Find X9 vs vivo X300 Comparison Review 100 Days Later!,Trakin Tech English,UCn7DATpF0Nk-YJmjw4gMwfg,2026-02-06T12:40:42Z,508,231184,862
-india,_Ijs0qRACsQ,Infinix,,XOS 16 Review - Mid-Range Software Experience With Flagship Features! ft. Infinix Note Edge,Trakin Tech English,UCn7DATpF0Nk-YJmjw4gMwfg,2026-02-17T10:55:50Z,472,202779,500
-india,KcghUpObpp8,OnePlus,,OnePlus Nord 6: A Practical Review After 15 Days!,Beebom,UCvpfclapgcuJo0M_x65pfRw,2026-04-17T13:19:23Z,448,288215,790
-india,Y1EexaeXwaE,Realme,,Realme 10 Pro + 5G Hands On Impressions & Opinion,Geekyranjit,UCO2WJZKQoDW4Te6NHx4KfTg,2022-12-12T05:57:38Z,423,181928,824
-india,-vVzq3v3TdY,Motorola,,The Midrange Phone I Didn’t Want to Stop Using – Motorola Edge 70 Review,C4ETech English,UClVIlK8QHZ2PFkXF97bA0lg,2026-01-10T12:53:41Z,346,208737,499
-india,S3_Yw4RpB8M,Xiaomi,,Xiaomi Pad 7 Review - Almost Awesome!,C4ETech English,UClVIlK8QHZ2PFkXF97bA0lg,2025-01-02T11:00:34Z,321,149487,676
-india,s2zJkC763T8,Vivo,,Raw & Unfiltered Review ft. iQOO 15,Beebom,UCvpfclapgcuJo0M_x65pfRw,2026-03-01T05:45:03Z,246,146562,444
-india,pITEtY8Q0oc,Apple,Samsung,Apple iPhone Duo vs Samsung Galaxy Z Fold8: Which is a better foldable in real world usage,MySmartPrice,UCKO4P-n6MXW-TbGxOpYROSQ,2026-11-03T15:15:49Z,116,481920,396
-india,8dDtCN10L9s,Samsung,,Samsung Galaxy A57 vs Galaxy A37 Review & Comparison: Don't Buy Before Watching This! 🤯😭,MySmartPrice,UCKO4P-n6MXW-TbGxOpYROSQ,2026-04-15T11:33:35Z,65,60503,365
-nepal,9H0UFdEWHUI,Infinix,,Infinix GT 30 Pro Review- Best Mid-Range Gaming Phone?,GadgetByte Nepali,UCNBOwzQRaNho7OUZa7bFbDA,2025-06-29T14:29:13Z,551,123761,470
-nepal,mjUZuMVL05c,Apple,,I Broke My iPhone Display - Authorized vs Third Party Repair in Nepal!,GadgetByte Nepali,UCNBOwzQRaNho7OUZa7bFbDA,2024-09-09T13:47:28Z,541,240685,1027
-nepal,YFxxkjCxzXk,Xiaomi,,Poco F7 Unboxing नेपालीमा - Coming Soon to Nepal?,GadgetByte Nepali,UCNBOwzQRaNho7OUZa7bFbDA,2025-07-02T14:28:33Z,538,81726,365
-nepal,CrF35269UbU,Samsung,Apple,Galaxy S24 Ultra Vs iPhone 15 Pro Max - Which is Best for Nepal?,GadgetByte Nepali,UCNBOwzQRaNho7OUZa7bFbDA,2024-03-18T13:19:48Z,372,230301,811
-nepal,AE2PKehj0iI,Honor,,Honor 400 Pro Review नेपालीमा  - Best All-Rounder of 2025?,GadgetByte Nepali,UCNBOwzQRaNho7OUZa7bFbDA,2025-06-11T14:40:01Z,261,121201,675
-nepal,r98YG-ZNoDw,OnePlus,,"OnePlus Nord CE 5 Review नेपालीमा: Best All- Rounder Under रु.50,000?",GadgetByte Nepali,UCNBOwzQRaNho7OUZa7bFbDA,2025-07-17T14:31:00Z,231,116460,481
-nepal,xupQmStnzeg,Nothing,,CMF Phone 1 Unboxing नेपालीमा: Game Changer or Just a Gimmick?,GadgetByte Nepali,UCNBOwzQRaNho7OUZa7bFbDA,2024-07-09T14:55:24Z,186,58700,694
-nepal,dENTSa0reLs,Vivo,,Vivo V60 Review नेपालीमा: Midrange Price मा Flagship Camera Experience?,GadgetByte Nepali,UCNBOwzQRaNho7OUZa7bFbDA,2025-09-15T14:09:06Z,166,107057,594
-nepal,ExPfqiW066U,Tecno,,"Tecno Pova 5 Review: Best Gaming Phone for रु 20,999?",GadgetByte Nepali,UCNBOwzQRaNho7OUZa7bFbDA,2023-12-07T14:03:49Z,121,67140,420
-nepal,yDI-iEbksAE,Oppo,,This Punte Phone Is Awesome! OPPO Reno 16 Unboxing & Review,GadgetByte Nepali,UCNBOwzQRaNho7OUZa7bFbDA,2026-09-16T14:33:46Z,116,97280,582
-nepal,O17g5sQ7pgY,Realme,,Realme 11 Pro Plus Full Review नेपालीमा!,GadgetByte Nepali,UCNBOwzQRaNho7OUZa7bFbDA,2023-07-26T14:16:31Z,94,51627,566
-nepal,qSmR9ebc70A,ZTE,,ZTE is BACK - But Is it Worth it?,GadgetByte Nepali,UCNBOwzQRaNho7OUZa7bFbDA,2025-04-09T15:17:55Z,87,38244,476
-nigeria,00vS8qMEvqs,Xiaomi,Samsung,Redmi Note 13 vs Samsung Galaxy A15 - Which is BETTER?,Oscarmini,UCeHgwTcKWbZhCNmdS96kTPA,2024-01-31T21:07:52Z,686,468530,516
-nigeria,d8P-8pwbwoY,Tecno,,TECNO Phantom X2 Pro 5G Review - 🤯 CRAZY but...,Fisayo Fosudo,UCWHECOBvlhosLKVTHvw-3qw,2023-01-18T13:00:24Z,497,279105,642
-nigeria,bUKLKpZWTA4,Infinix,Xiaomi,Infinix Note 60 Pro vs Redmi Note 15 Pro+ 5G,Valor Reviews,UCaOV1eBHFLl18kH1bR0FmTA,2026-02-21T12:34:47Z,371,62288,613
-nigeria,1Ny832Ndegc,Apple,Samsung,iPhone 17 Pro Max vs Galaxy S25 Ultra - One is NOT worth it!,Oscarmini,UCeHgwTcKWbZhCNmdS96kTPA,2025-10-01T17:05:31Z,305,51157,795
-nigeria,X5mkuKwejgU,Tecno,Samsung,Tecno Camon 19 Pro VS Samsung Galaxy A53 Head to Head: Which one should you buy?,FRED'S TECH HUB,UCKRXnFFBMx6aqWGzkko7QdA,2022-07-02T10:52:45Z,238,145662,729
-nigeria,570uN2RdxZA,Realme,,realme C75 Review - Best Durable Budget Phone?,Fisayo Fosudo,UCWHECOBvlhosLKVTHvw-3qw,2025-04-25T14:52:47Z,192,71841,606
-nigeria,AtIZtc2YzYA,Oppo,,OPPO A6 Pro Unboxing & Review - Before you buy!,Fisayo Fosudo,UCWHECOBvlhosLKVTHvw-3qw,2025-11-12T16:59:21Z,190,96758,918
-nigeria,zpUVq_PmGYI,Google,,Google Pixel 8 in 2025: Still Worth It? Long-Term Review!,Oscarmini,UCeHgwTcKWbZhCNmdS96kTPA,2025-01-20T19:52:01Z,176,93374,489
-nigeria,T3ndWPNC5f0,itel,Xiaomi,"Itel City 100 vs Redmi A5: Best Budget Smartphone Under ₦120,000 or $60?",Valor Reviews,UCaOV1eBHFLl18kH1bR0FmTA,2025-05-25T12:36:39Z,165,45421,422
-nigeria,HbYUqhKAFDU,Vivo,Xiaomi,IQOO 15 vs Xiaomi 17 Pro Max,Valor Reviews,UCaOV1eBHFLl18kH1bR0FmTA,2026-01-21T12:17:13Z,113,9442,589
-nigeria,vq87EwlI-0I,Samsung,,"Samsung Galaxy A54 Review, One month Later",FRED'S TECH HUB,UCKRXnFFBMx6aqWGzkko7QdA,2023-05-07T20:24:47Z,97,24851,745
-nigeria,V9QM5B78O9Y,Infinix,,Infinix Note 30 Pro: Camera & Wireless Charger Test + Full Review!,MissTechy,UCvJPzy2fBttn3aoRqVB2eHQ,2023-06-02T11:01:45Z,59,29687,438
+﻿market,country,video_id,brand,other_brands,title,channel,channel_id,published_at,comment_count,view_count,duration_s
+india,IN,AqjGp0gFfEQ,Nothing,,Nothing Phone (1) Unboxing Initial Impression & Overview,Geekyranjit,UCO2WJZKQoDW4Te6NHx4KfTg,2022-07-12T15:30:12Z,2834,1046966,870
+india,IN,pvrpXph0FW8,Google,,Google Pixel 6a Unboxing & Overview | I liked it but...,Geekyranjit,UCO2WJZKQoDW4Te6NHx4KfTg,2022-07-21T17:00:24Z,1612,507230,825
+india,IN,0eXCUQSUC5s,Nothing,,Nothing Phone (1) Review | Beyond The Hype - Summary Review,Geekyranjit,UCO2WJZKQoDW4Te6NHx4KfTg,2022-07-15T09:00:01Z,1570,474830,602
+india,IN,C5CbWhj0g7g,OnePlus,,OnePlus 15R Review & Comparison vs OnePlus 13R – Flagship Killer is Back?,Trakin Tech English,UCn7DATpF0Nk-YJmjw4gMwfg,2025-12-17T15:00:30Z,774,192455,972
+india,IN,CvqwppnCQ_s,Oppo,Vivo,OPPO Find X9 vs vivo X300 Comparison Review 100 Days Later!,Trakin Tech English,UCn7DATpF0Nk-YJmjw4gMwfg,2026-02-06T12:40:42Z,508,231184,862
+india,IN,_Ijs0qRACsQ,Infinix,,XOS 16 Review - Mid-Range Software Experience With Flagship Features! ft. Infinix Note Edge,Trakin Tech English,UCn7DATpF0Nk-YJmjw4gMwfg,2026-02-17T10:55:50Z,472,202788,500
+india,IN,KcghUpObpp8,OnePlus,,OnePlus Nord 6: A Practical Review After 15 Days!,Beebom,UCvpfclapgcuJo0M_x65pfRw,2026-04-17T13:19:23Z,448,288231,790
+india,IN,Y1EexaeXwaE,Realme,,Realme 10 Pro + 5G Hands On Impressions & Opinion,Geekyranjit,UCO2WJZKQoDW4Te6NHx4KfTg,2022-12-12T05:57:38Z,423,181928,824
+india,IN,-vVzq3v3TdY,Motorola,,The Midrange Phone I Didn’t Want to Stop Using – Motorola Edge 70 Review,C4ETech English,UClVIlK8QHZ2PFkXF97bA0lg,2026-01-10T12:53:41Z,346,208754,499
+india,IN,S3_Yw4RpB8M,Xiaomi,,Xiaomi Pad 7 Review - Almost Awesome!,C4ETech English,UClVIlK8QHZ2PFkXF97bA0lg,2025-01-02T11:00:34Z,321,149489,676
+india,IN,j3OJAon-U2U,Motorola,Nothing,Motorola Edge 70 Fusion Review: Better than Nothing Phone 4a?,Beebom,UCvpfclapgcuJo0M_x65pfRw,2026-03-06T06:30:14Z,302,249257,429
+india,IN,s2zJkC763T8,Vivo,,Raw & Unfiltered Review ft. iQOO 15,Beebom,UCvpfclapgcuJo0M_x65pfRw,2026-03-01T05:45:03Z,246,146564,444
+india,IN,dK-7dnsKH2Y,Honor,,Is this Phone OVERHYPED? Honor 200 Pro Review,C4ETech English,UClVIlK8QHZ2PFkXF97bA0lg,2024-08-22T11:00:36Z,198,92722,631
+india,IN,jnJHYvkjsLI,OnePlus,Xiaomi,"OnePlus Pad 4 vs Xiaomi Pad 8: Should You Spend ₹60,000, Or Save ₹25,000? 😳",MySmartPrice,UCKO4P-n6MXW-TbGxOpYROSQ,2026-05-06T07:49:24Z,142,105064,343
+india,IN,pITEtY8Q0oc,Apple,Samsung,Apple iPhone Duo vs Samsung Galaxy Z Fold8: Which is a better foldable in real world usage,MySmartPrice,UCKO4P-n6MXW-TbGxOpYROSQ,2026-11-03T15:15:49Z,116,481920,396
+india,IN,8dDtCN10L9s,Samsung,,Samsung Galaxy A57 vs Galaxy A37 Review & Comparison: Don't Buy Before Watching This! 🤯😭,MySmartPrice,UCKO4P-n6MXW-TbGxOpYROSQ,2026-04-15T11:33:35Z,65,60504,365
+latin_america,MX,SKwVotsV2H8,ZTE,,Así es el NUEVO REDMAGIC 10 Pro -- Review + Gaming Test,XalTech,UCckSKcvtgBDZe7d-0xkNRiw,2024-12-04T00:00:24Z,2388,608197,762
+latin_america,MX,CoK7v73lizs,Apple,,Spotify vs Apple Music vs YouTube Music vs Amazon Music vs Tidal y Deezer: Comparativa 2025,Charlypi,UCvSGnE0qHDC-zADUCt-dC5A,2025-05-13T02:24:14Z,1093,356069,1066
+latin_america,CO,H2yXNhFsRD4,Tecno,,"TECNO POVA 4 PRO: Review en Español | ¿Un celular ""GAMER"" Barato? 🎮 #review",El Profe Jorge,UCYcNkDpuCR9tG1OOcaxBcqA,2022-11-29T23:45:08Z,608,142290,540
+latin_america,CO,klD-Z4W3pqM,Samsung,,Galaxy A57 tras 6 meses: ¿Ahora SÍ vale la pena comprarlo?,TP Resurrection,UC7bB2twFWCiFWNOfj2Xb06g,2026-08-02T22:41:21Z,558,20642,587
+latin_america,CO,ahyjgCts600,Samsung,Xiaomi,Galaxy S26 Ultra vs POCO F8 Ultra: ESTÉ gana en TODO menos en UNA cosa,TP Resurrection,UC7bB2twFWCiFWNOfj2Xb06g,2026-07-23T03:47:51Z,416,19826,623
+latin_america,MX,DFdr2Fq-qHg,Motorola,,motorola signature 27 | Primeras impresiones,Isa Marcial,UCxz7sBKlpcpyCiPwXupRymw,2026-11-05T13:00:26Z,407,221849,1210
+latin_america,MX,Y41iVZXRz1U,Infinix,,Ahora MÁS Potencia y MÁS Accesible - Review Infinix Note 50X,XalTech,UCckSKcvtgBDZe7d-0xkNRiw,2025-06-07T00:30:35Z,274,95647,470
+latin_america,CO,7oP6nSAQxy4,Oppo,Samsung,OPPO RENO 7 vs SAMSUNG GALAXY A53 ¿Cuál debes elegir?,El Profe Jorge,UCYcNkDpuCR9tG1OOcaxBcqA,2022-07-25T22:24:11Z,270,139209,566
+latin_america,CO,S4Z223JPY2Y,Xiaomi,,POCO F7 vs F7 PRO vs F7 ULTRA ¡LA MEJOR COMPARACIÓN!,ELVICTV,UC3TY35FI7vZM_iUjyPa_r0w,2025-06-17T23:17:52Z,233,32676,625
+latin_america,MX,NT1ruU70te0,Honor,,Honor 600: ¿Realmente vale la pena comprarlo? | Review en Español,Carlos Vassan,UCVMpxgVy6eoMD8HrZa68K2w,2026-06-18T02:00:08Z,220,42112,1501
+latin_america,MX,Sd-Z-Om6z5E,Huawei,,Lo Bueno y Lo Malo de comprar un HUAWEI este 2026,TecnoTV,UC3ADXiwo-hb6tIT6_Bm4NIA,2026-04-03T22:00:35Z,197,72875,720
+latin_america,MX,lNJf3IzKdG0,Oppo,,OPPO Reno 13 5G vs OPPO Reno 13F 5G: Diferencias + Unboxing,Charlypi,UCvSGnE0qHDC-zADUCt-dC5A,2025-03-21T20:06:12Z,163,677367,1129
+latin_america,CO,Y2PCA5c9jig,Realme,,"Este celular es una maquina, mira lo que hace  | realme 14 5G | Review",Cris Espinosa | Tecnología,UCa7dsdHnI3-r9RuhjlnpVFw,2025-05-07T00:57:49Z,93,13847,221
+latin_america,AR,G6cfvf-PDuY,Google,Apple,Pixel Buds Pro 2: difícil vs Apple,SupraPixel,UCwGX2cE21VPBEJ49hcprP9w,2026-01-06T20:45:03Z,89,35180,742
+latin_america,CO,4Mus93WpLzc,Xiaomi,,Use mi PS5 Como Una PC GAMER BARATA Pero... ¿Vale La Pena La PS5 en 2025?,El Santi PC,UC8JqDxlYSJT1Yaf41hCrX-g,2025-01-18T21:00:05Z,89,79860,495
+latin_america,MX,KYo_VgeF7pQ,Vivo,,vivo X500 Pro Max | Unboxing y vistazo,Isa Marcial,UCxz7sBKlpcpyCiPwXupRymw,2026-11-13T01:00:31Z,57,35398,1221
+nepal,NP,WXLR9MMDldA,Samsung,,Samsung Galaxy A55 Review- Watch Before Buying!,Pratima Adhikari,UCskj1U7tvN6m7sZP7FAPpyQ,2024-03-21T14:22:02Z,583,327189,610
+nepal,NP,9Dymo35YMn8,OnePlus,Samsung,OnePlus 12 Vs Galaxy S24 Ultra - Flagship Killer Vs Killer Flagship!,Pratima Adhikari,UCskj1U7tvN6m7sZP7FAPpyQ,2024-01-31T14:46:29Z,557,160455,797
+nepal,NP,9H0UFdEWHUI,Infinix,,Infinix GT 30 Pro Review- Best Mid-Range Gaming Phone?,GadgetByte Nepali,UCNBOwzQRaNho7OUZa7bFbDA,2025-06-29T14:29:13Z,551,123769,470
+nepal,NP,mjUZuMVL05c,Apple,,I Broke My iPhone Display - Authorized vs Third Party Repair in Nepal!,GadgetByte Nepali,UCNBOwzQRaNho7OUZa7bFbDA,2024-09-09T13:47:28Z,541,240691,1027
+nepal,NP,v6mUUDAuEYw,Huawei,,Huawei Mate 70 Pro+ Unboxing & Review - The Hidden GEM!,Pratima Adhikari,UCskj1U7tvN6m7sZP7FAPpyQ,2025-01-12T14:24:00Z,405,157839,549
+nepal,NP,Wi3IwxqsLkk,Vivo,Apple|Samsung,VIVO X200 Pro Review -  Can it beat iPhone & Samsung?,Pratima Adhikari,UCskj1U7tvN6m7sZP7FAPpyQ,2024-12-02T14:28:41Z,391,113019,584
+nepal,NP,xupQmStnzeg,Nothing,,CMF Phone 1 Unboxing नेपालीमा: Game Changer or Just a Gimmick?,GadgetByte Nepali,UCNBOwzQRaNho7OUZa7bFbDA,2024-07-09T14:55:24Z,186,58700,694
+nepal,NP,z8hUpD43Dts,Infinix,,"Infinix Note 50X Review - दमदार GAMING Under रु 25,000!",TechLekh Nepali,UC39jkGSGKWB1Y-9pY5-8Irw,2025-07-13T14:15:06Z,165,31244,475
+nepal,NP,rE6NG4Halx4,Xiaomi,,Redmi Note 14 Pro 5G Review in Nepal - Comparison with Redmi Note 14 Pro+ 5G 🔥🔥,Sanjeev Pandey,UCaMXtHWJkYpKJGmnwTeTN5A,2025-01-21T13:01:48Z,127,35745,853
+nepal,NP,5J9w9RRiyx4,Xiaomi,,"Xiaomi 14T Full Review in Nepal 🇳🇵 | Best Flagship Killer? 🔥 Performance, Camera & More!",Sanjeev Pandey,UCaMXtHWJkYpKJGmnwTeTN5A,2025-05-27T09:16:32Z,106,9841,837
+nepal,NP,iW63uWCZnoY,Tecno,,Tecno Spark 20 Pro Plus Unboxing And Review नेपालीमा | Tecno Spark 20 Pro Plus Price in Nepal 🔥🔥,Tec Nepal,UCVQcKfiNoF1fAVxPOsXQoZA,2024-05-30T13:17:01Z,98,14625,281
+nepal,NP,c6G5Cy09G5c,Xiaomi,,Redmi 15 & Redmi 15C Review नेपालीमा: Budget King in Trouble?,TechLekh Nepali,UC39jkGSGKWB1Y-9pY5-8Irw,2025-11-02T13:45:06Z,87,88242,528
+nepal,NP,6aaIuJlKBjo,Xiaomi,,Redmi Note 14 Unboxing & Overview in Nepal 🔥 Global Variant 🔥,Sanjeev Pandey,UCaMXtHWJkYpKJGmnwTeTN5A,2025-01-17T12:15:22Z,81,17421,304
+nepal,NP,SaRaMW_ic6g,Realme,,Realme C63 Unboxing and Review नेपालीमा 🔥 Realme C63 Price in Nepal | TecNepal,Tec Nepal,UCVQcKfiNoF1fAVxPOsXQoZA,2024-07-26T13:02:36Z,64,29718,324
+nepal,NP,HemsqDr67ts,itel,,"G99 र 8+256GB मात्र 19,990 मा 😱 Itel Rs4 Unboxing And Review 🔥 Itel Rs4 Price in Nepal | TecNepal",Tec Nepal,UCVQcKfiNoF1fAVxPOsXQoZA,2024-08-12T12:54:37Z,53,4264,319
+nepal,NP,Aw4FtooWRjI,Honor,,Honor X9c Review नेपालीमा — फुट्छ त ?  👀 *EXTREME Drop Test*,TechLekh Nepali,UC39jkGSGKWB1Y-9pY5-8Irw,2025-04-15T14:15:06Z,48,15959,965
+nigeria,NG,00vS8qMEvqs,Xiaomi,Samsung,Redmi Note 13 vs Samsung Galaxy A15 - Which is BETTER?,Oscarmini,UCeHgwTcKWbZhCNmdS96kTPA,2024-01-31T21:07:52Z,686,468530,516
+nigeria,NG,u-kJ8nkGYW8,Samsung,Xiaomi,Samsung Galaxy A55 vs Redmi Note 13 Pro Plus 5G - Choose Wisely!,Oscarmini,UCeHgwTcKWbZhCNmdS96kTPA,2024-04-06T16:52:08Z,674,319879,580
+nigeria,NG,d8P-8pwbwoY,Tecno,,TECNO Phantom X2 Pro 5G Review - 🤯 CRAZY but...,Fisayo Fosudo,UCWHECOBvlhosLKVTHvw-3qw,2023-01-18T13:00:24Z,497,279105,642
+nigeria,NG,jmVoHNLm5gk,Samsung,,Samsung Galaxy A07 Review - Before you buy!,Fisayo Fosudo,UCWHECOBvlhosLKVTHvw-3qw,2025-09-26T13:01:22Z,439,276425,465
+nigeria,NG,DAVtxjwbXdE,Tecno,,TECNO Spark 40 Pro+ vs Spark 40 Pro vs Spark 40 – Ultimate Comparison!,Valor Reviews,UCaOV1eBHFLl18kH1bR0FmTA,2025-07-21T21:05:50Z,417,323930,836
+nigeria,NG,bUKLKpZWTA4,Infinix,Xiaomi,Infinix Note 60 Pro vs Redmi Note 15 Pro+ 5G,Valor Reviews,UCaOV1eBHFLl18kH1bR0FmTA,2026-02-21T12:34:47Z,371,62292,613
+nigeria,NG,1Ny832Ndegc,Apple,Samsung,iPhone 17 Pro Max vs Galaxy S25 Ultra - One is NOT worth it!,Oscarmini,UCeHgwTcKWbZhCNmdS96kTPA,2025-10-01T17:05:31Z,305,51157,795
+nigeria,NG,X5mkuKwejgU,Tecno,Samsung,Tecno Camon 19 Pro VS Samsung Galaxy A53 Head to Head: Which one should you buy?,FRED'S TECH HUB,UCKRXnFFBMx6aqWGzkko7QdA,2022-07-02T10:52:45Z,238,145662,729
+nigeria,NG,HyIOBvk412E,Tecno,,Tecno Spark 30c Unboxing and Review. This is actually Good,FRED'S TECH HUB,UCKRXnFFBMx6aqWGzkko7QdA,2024-09-01T14:45:42Z,220,112617,610
+nigeria,NG,570uN2RdxZA,Realme,,realme C75 Review - Best Durable Budget Phone?,Fisayo Fosudo,UCWHECOBvlhosLKVTHvw-3qw,2025-04-25T14:52:47Z,192,71841,606
+nigeria,NG,AtIZtc2YzYA,Oppo,,OPPO A6 Pro Unboxing & Review - Before you buy!,Fisayo Fosudo,UCWHECOBvlhosLKVTHvw-3qw,2025-11-12T16:59:21Z,190,96781,918
+nigeria,NG,zpUVq_PmGYI,Google,,Google Pixel 8 in 2025: Still Worth It? Long-Term Review!,Oscarmini,UCeHgwTcKWbZhCNmdS96kTPA,2025-01-20T19:52:01Z,176,93374,489
+nigeria,NG,T3ndWPNC5f0,itel,Xiaomi,"Itel City 100 vs Redmi A5: Best Budget Smartphone Under ₦120,000 or $60?",Valor Reviews,UCaOV1eBHFLl18kH1bR0FmTA,2025-05-25T12:36:39Z,165,45425,422
+nigeria,NG,HbYUqhKAFDU,Vivo,Xiaomi,IQOO 15 vs Xiaomi 17 Pro Max,Valor Reviews,UCaOV1eBHFLl18kH1bR0FmTA,2026-01-21T12:17:13Z,113,9442,589
+nigeria,NG,vq87EwlI-0I,Samsung,,"Samsung Galaxy A54 Review, One month Later",FRED'S TECH HUB,UCKRXnFFBMx6aqWGzkko7QdA,2023-05-07T20:24:47Z,97,24851,745
+nigeria,NG,V9QM5B78O9Y,Infinix,,Infinix Note 30 Pro: Camera & Wireless Charger Test + Full Review!,MissTechy,UCvJPzy2fBttn3aoRqVB2eHQ,2023-06-02T11:01:45Z,59,29687,438
