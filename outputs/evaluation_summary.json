@@ -23,7 +23,7 @@
     "negative": 185
   },
   "best_model": "XLM-T (zero-shot)",
-  "best_classical": "Naive Bayes + BoW",
+  "best_classical": "SVM (linear) + TF-IDF",
   "params": {
     "Naive Bayes + BoW": {
       "alpha": 1.0
@@ -32,7 +32,7 @@
       "alpha": 0.1
     },
     "Logistic Regression + TF-IDF": {
-      "C": 1
+      "C": 3
     },
     "SVM (linear) + TF-IDF": {
       "C": 0.3

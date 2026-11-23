@@ -2,37 +2,37 @@
   "negative": [
     "not",
     "problem",
-    "issue",
     "bad",
+    "issue",
     "hate",
-    "crying",
     "biased",
-    "cry",
+    "suck",
     "ni",
-    "face"
+    "not good",
+    "cry"
   ],
   "neutral": [
-    "vs",
-    "available",
     "pregunta",
     "or",
-    "plz",
-    "gt",
+    "vs",
+    "available",
+    "metal",
     "recomendar",
     "please",
-    "compare",
-    "do"
+    "aluminium",
+    "plz",
+    "gt"
   ],
   "positive": [
     "love",
     "good",
     "great",
-    "heart",
+    "buen",
     "nice",
-    "thank",
+    "heart",
     "amazing",
+    "thank",
     "best",
-    "red heart",
-    "awesome"
+    "well"
   ]
 }

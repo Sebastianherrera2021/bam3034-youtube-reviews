@@ -33,6 +33,13 @@ NEGATIONS = {
     "nunca", "nada", "ni", "tampoco", "sin", "jamás", "jamas",
 }
 
+# Stop-list words that carry sentiment or intensity and are therefore kept.
+SENTIMENT_KEEP = {
+    "well", "very", "really", "enough",
+    "bueno", "buena", "buenos", "buenas", "buen", "bien", "mal", "malo", "mala", "mejor",
+    "peor", "gran", "muy", "demasiado", "poco",
+}
+
 # Bilingual aspect dictionaries (English, Spanish and common local spellings).
 ASPECTS: dict[str, list[str]] = {
     "battery": ["battery", "batteries", "backup", "mah", "charging", "charger", "charge",
@@ -93,7 +100,7 @@ def _nlp(lang: str):
 
 
 def _stop_words(lang: str) -> set[str]:
-    return set(_nlp(lang).Defaults.stop_words) - NEGATIONS
+    return set(_nlp(lang).Defaults.stop_words) - NEGATIONS - SENTIMENT_KEEP
 
 
 def tokens(text: str, lang: str = "other") -> list[str]:
