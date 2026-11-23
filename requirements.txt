@@ -3,3 +3,4 @@ pandas>=2.0
 tabulate>=0.9
 pytest>=8.0
 vaderSentiment>=3.3
+emoji>=2.10

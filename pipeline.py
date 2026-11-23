@@ -67,7 +67,7 @@ def classify_detailed(text) -> dict:
         return {"label": "neutral", "model": "rule: no words to judge", "clean_text": cleaned}
 
     model = active_model()
-    label = model.predict([cleaned])[0]
+    label = model.predict([raw if getattr(model, "RAW_INPUT", False) else cleaned])[0]
     if label not in LABELS:
         raise ValueError(f"model returned {label!r}, expected one of {LABELS}")
     return {"label": label, "model": getattr(model, "NAME", model.__name__), "clean_text": cleaned}
@@ -95,7 +95,8 @@ def run_pipeline() -> None:
 
     model = active_model()
     print(f"Classifying with {getattr(model, 'NAME', model.__name__)}")
-    df["sentiment"] = model.predict(df["clean_text"].fillna("").tolist())
+    col = "text" if getattr(model, "RAW_INPUT", False) else "clean_text"
+    df["sentiment"] = model.predict(df[col].fillna("").astype(str).tolist())
     df.to_csv(config.DATA_DIR / "scored_comments.csv", index=False, encoding="utf-8-sig")
 
     scores_mod = _stage("scores")

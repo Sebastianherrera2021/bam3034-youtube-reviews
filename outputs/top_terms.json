@@ -1,0 +1,38 @@
+{
+  "negative": [
+    "not",
+    "problem",
+    "issue",
+    "bad",
+    "hate",
+    "crying",
+    "biased",
+    "cry",
+    "ni",
+    "face"
+  ],
+  "neutral": [
+    "vs",
+    "available",
+    "pregunta",
+    "or",
+    "plz",
+    "gt",
+    "recomendar",
+    "please",
+    "compare",
+    "do"
+  ],
+  "positive": [
+    "love",
+    "good",
+    "great",
+    "heart",
+    "nice",
+    "thank",
+    "amazing",
+    "best",
+    "red heart",
+    "awesome"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "Aakash (human)": {
+    "n": 199,
+    "kept_xlmt_share": 0.8140703517587939
+  },
+  "LLM-assisted, independent of XLM-T": {
+    "n": 400,
+    "kept_xlmt_share": 0.73
+  },
+  "Moses (human)": {
+    "n": 200,
+    "kept_xlmt_share": 0.895
+  },
+  "Sebastian (fill-in, row 81)": {
+    "n": 1,
+    "kept_xlmt_share": 1.0
+  },
+  "calibration_kappa": 0.8281417830290011,
+  "calibration_agreement": 0.9,
+  "test_class_counts": {
+    "neutral": 366,
+    "positive": 249,
+    "negative": 185
+  },
+  "best_model": "XLM-T (zero-shot)",
+  "best_classical": "Naive Bayes + BoW",
+  "params": {
+    "Naive Bayes + BoW": {
+      "alpha": 1.0
+    },
+    "Naive Bayes + TF-IDF": {
+      "alpha": 0.1
+    },
+    "Logistic Regression + TF-IDF": {
+      "C": 1
+    },
+    "SVM (linear) + TF-IDF": {
+      "C": 0.3
+    },
+    "KNN + TF-IDF": {
+      "n_neighbors": 5,
+      "weights": "uniform"
+    }
+  },
+  "n_train": 7112,
+  "train_class_counts": {
+    "neutral": 3476,
+    "positive": 2095,
+    "negative": 1541
+  }
+}

@@ -15,7 +15,7 @@ on:
         required: true
         default: find
         type: choice
-        options: [find, collect, prelabel]
+        options: [find, collect, prelabel, table6]
       market:
         description: "Only one market (leave empty for all)"
         required: false
@@ -39,11 +39,11 @@ jobs:
       - run: pip install -r requirements.txt
 
       - name: Install model packages
-        if: inputs.step == 'prelabel'
+        if: inputs.step == 'prelabel' || inputs.step == 'table6'
         run: pip install -r requirements-models.txt
 
       - name: Cache the XLM-T model
-        if: inputs.step == 'prelabel'
+        if: inputs.step == 'prelabel' || inputs.step == 'table6'
         uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
@@ -68,6 +68,12 @@ jobs:
         if: inputs.step == 'prelabel'
         run: python prelabel.py
 
+      - name: Table 6 with the final model
+        if: inputs.step == 'table6'
+        run: |
+          pip install emoji tabulate
+          python make_table6.py
+
       # Per-video files are not committed; keep them as a download so a later
       # run or a teammate can rebuild raw_comments.csv.
       - name: Save per-video files
@@ -83,6 +89,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898277+github-actions[bot]@users.noreply.github.com"
-          for f in videos.csv data/*.csv data/*.md; do [ -e "$f" ] && git add -f "$f"; done
+          for f in videos.csv data/*.csv data/*.md outputs/table6.*; do [ -e "$f" ] && git add -f "$f"; done
           git diff --cached --quiet || git commit -m "Data: ${{ inputs.step }} ${{ inputs.market }}"
           git push
