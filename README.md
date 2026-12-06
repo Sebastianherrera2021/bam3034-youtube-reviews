@@ -1,7 +1,7 @@
 # Mining Competitive Insights from YouTube Reviews
 
 BAM-3034 Sentiment Analysis & Text Mining - Sebastian Herrera, Aakash, Bibidh and Moses.
-Instructor: Hitham Jleed. Final report: `docs/BAM3034_Project_Report.pdf` (and .docx).
+Instructor: Hitham Jleed. Final report: `docs/BAM3034_Project_Report.pdf` (and .docx); slides: `docs/BAM3034_Presentation.pdf`.
 
 The pipeline turns YouTube comments on smartphone reviews from India, Nepal,
 Latin America (Colombia and Mexico) and Nigeria into reputation scores by brand,
@@ -149,5 +149,5 @@ src/scores.py          reputation scores and Figures 4-6
 tests/                 35 offline tests with a fake API and odd inputs
 data/                  comments, labels and data card
 outputs/               results tables, figures and saved models
-docs/                  final report (PDF and Word)
+docs/                  final report (PDF and Word) and slides (PDF)
 ```
