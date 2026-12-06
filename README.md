@@ -1,16 +1,18 @@
 # Mining Competitive Insights from YouTube Reviews
 
-BAM-3034 Sentiment Analysis & Text Mining - Sebastian, Aakash, Bibidh, Wesley.
+BAM-3034 Sentiment Analysis & Text Mining - Sebastian Herrera, Aakash, Bibidh and Moses.
+Instructor: Hitham Jleed. Final report: `docs/BAM3034_Project_Report.pdf` (and .docx).
 
 The pipeline turns YouTube comments on smartphone reviews from India, Nepal,
 Latin America (Colombia and Mexico) and Nigeria into reputation scores by brand,
-aspect and market. Current data: 7,952 customer comments from 52 videos and 23
-channels (data/raw_comments.csv), with XLM-T suggestions in data/xlmt_labels.csv.
+aspect and market. Data: 7,952 customer comments from 52 videos and 23 channels.
+Final model: XLM-T zero-shot (accuracy .79, macro F1 .78 on 800 human-reviewed
+comments), ahead of the best classical model (linear SVM + TF-IDF, .65) and VADER (.50).
 
 ```
-collect (Sebastian) -> clean + aspects (Aakash) -> sentiment (Bibidh) -> scores + charts (Wesley)
-find_videos.py         src/preprocess.py           src/model.py          src/scores.py
-collect.py
+collect (Sebastian) -> clean + aspects (Aakash) -> sentiment (Bibidh) -> scores + charts (Moses)
+find_videos.py         src/preprocess.py           train_models.py       src/scores.py
+collect.py                                         src/model.py
                          pipeline.py ties them together (the application)
 ```
 
@@ -82,71 +84,70 @@ commits, and run it again with `step = collect`. Results are committed to the re
 
 `python prelabel.py` (or the workflow with `step = prelabel`) runs XLM-T on every
 customer comment and writes `data/xlmt_labels.csv`: suggestions for the
-hand-labelling sheets and silver labels for training. Never use them to evaluate.
-Needs `pip install -r requirements-models.txt` (about 27 minutes on 2 CPUs).
+labelling sheets and silver labels for training the classical models. They are
+never used to evaluate. Needs `pip install -r requirements-models.txt`
+(about 27 minutes on 2 CPUs).
 
-## 4. Contracts for the other stages
+## 4. Labels, models and scores (reproduce the report)
 
-Create your module in `src/` with these functions and `pipeline.py` will call it:
-
-| file | owner | function |
-| --- | --- | --- |
-| `src/preprocess.py` | Aakash | `clean_text(text: str) -> str` and `preprocess(df) -> df` adding `clean_text`, `lang`, `aspects` |
-| `src/model.py` | Bibidh | `predict(texts: list[str]) -> list[str]` returning `positive`, `negative` or `neutral` |
-| `src/scores.py` | Wesley | `reputation_scores(df) -> df` and `plot_all(scores, out_dir)` |
+| file | what it holds |
+| --- | --- |
+| `data/comments_full.csv` | the 7,952 customer comments with detected language and XLM-T label |
+| `data/labels/test_800.csv` | the 800 test comments (200 per market) with the final label and who labelled it |
+| `data/labels/calibration_40.csv` | the 40 calibration comments with two independent labels (kappa = .83) |
+| `data/clean_comments.csv` | output of `src/preprocess.py`: clean text, tokens, aspects |
+| `data/scored_comments.csv` | clean comments with the sentiment of the final model |
 
 ```bat
-python pipeline.py                                   :: whole pipeline
-python pipeline.py --text "battery is great, camera is bad"   :: classify one comment
+pip install -r requirements-models.txt
+python -m spacy download en_core_web_sm
+python -m spacy download es_core_news_sm
+python pipeline.py          :: clean + aspects -> sentiment -> outputs/reputation_scores.csv + Figures 4-6
+python train_models.py      :: Table 5, Figures 2-3, results by market, saved models (outputs/models)
+python make_table6.py       :: Table 6 with the final model
 ```
 
-## 5. The application and report Table 6
+| module | owner | what it does |
+| --- | --- | --- |
+| `src/preprocess.py` | Aakash | `clean_text`, `tokens` (spaCy lemmas, negations kept), `aspects` (7 bilingual dictionaries), `preprocess(df)` |
+| `train_models.py` | Bibidh | VADER, Naive Bayes (BoW, TF-IDF), logistic regression, linear SVM, KNN trained on silver labels with 5-fold CV; XLM-T zero-shot; all tested on the 800 labels |
+| `src/model.py` | Bibidh | final model (XLM-T): `predict(texts) -> labels` |
+| `src/scores.py` | Moses | `reputation_scores(df)` with R = (P - N) / T and `plot_all(scores, out_dir)` |
+
+## 5. The application
 
 ```bat
 pip install -r requirements-app.txt
-streamlit run app.py          :: classify a comment, explore the data, see the scores
-python make_table6.py         :: writes outputs/table6.md for the report
+pip install -r requirements-models.txt   :: optional: XLM-T; without it the app uses VADER
+streamlit run app.py
 ```
 
-Until `src/model.py` exists the app uses a temporary VADER baseline
-(`src/baseline.py`); it switches to Bibidh's model automatically. Every input
-in `src/table6_cases.py` (empty, None, emojis only, a URL, 16,000 characters,
-Spanish, code-mixed, sarcasm...) is tested in `tests/test_inputs.py`, which is
-the evidence for the rubric line "works for all the inputs". Run
-`make_table6.py` again with the final model before writing the report.
-
-## 6. Put it on GitHub
-
-1. On <https://github.com/new> create a **private** repo, e.g. `bam3034-youtube-reviews`, without a README.
-2. In this folder:
-
-```bat
-git init
-git add .
-git commit -m "Data collection: YouTube API client, video finder and comment collector"
-git branch -M main
-git remote add origin https://github.com/<your-user>/bam3034-youtube-reviews.git
-git push -u origin main
-```
-
-3. *Settings -> Collaborators* and invite Aakash, Bibidh and Wesley.
-
-Each member works on a branch (`git checkout -b aakash-preprocess`) and opens a
-pull request into `main`.
+Tabs: classify any comment (any language, emojis, empty or very long input),
+explore the data by market and brand, and see the reputation scores and
+figures. Every input in `src/table6_cases.py` is tested in `tests/test_inputs.py`;
+XLM-T answers 17 of the 18 cases correctly (`outputs/table6.md`), the only
+miss being sarcasm.
 
 ## Folder structure
 
 ```
-channels.csv           channels per market: name, @handle or channel ID (input of find_videos.py)
-videos.csv             reviewed list of videos (input of collect.py)
-find_videos.py         step 1
-collect.py             step 2
-pipeline.py            application logic: classify(text) and run_pipeline()
+channels.csv           channels per market (input of find_videos.py)
+videos.csv             selected videos (input of collect.py)
+find_videos.py         step 1: discover channels and select review videos
+collect.py             step 2: download comments, exclude reviewer replies
+prelabel.py            XLM-T suggestions and silver labels
+pipeline.py            classify(text) and the full pipeline
+train_models.py        model comparison for the report
+make_table6.py         report Table 6
 app.py                 Streamlit interface
-make_table6.py         report Table 6 from the current classifier
 src/config.py          markets, brands, targets, paths
 src/youtube_client.py  API wrapper with quota count, retries and error log
 src/utils.py           brand detection, review-title filter, helpers
-tests/                 offline tests with a fake API
-data/                  outputs (raw/ and logs/ are not committed)
+src/preprocess.py      cleaning, lemmatization, aspect tagging
+src/model.py           final model (XLM-T); src/baseline.py: VADER fallback
+src/scores.py          reputation scores and Figures 4-6
+tests/                 35 offline tests with a fake API and odd inputs
+data/                  comments, labels and data card
+outputs/               results tables, figures and saved models
+docs/                  final report (PDF and Word)
 ```

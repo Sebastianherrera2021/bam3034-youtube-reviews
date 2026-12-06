@@ -6,7 +6,7 @@
 Tabs:
   1. Classify a comment   - Feature 3: any new comment -> positive / negative / neutral
   2. Explore the data     - the collected comments by market, brand and channel
-  3. Reputation scores    - Feature 4, once Wesley's outputs/reputation_scores.csv exists
+  3. Reputation scores    - Feature 4, once outputs/reputation_scores.csv exists
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from src import config
 
 st.set_page_config(page_title="Smartphone reputation from YouTube reviews", layout="wide")
 st.title("Smartphone reputation from YouTube reviews")
-st.caption("BAM-3034 · India, Nepal, Colombia and Nigeria · comments collected with the YouTube Data API v3")
+st.caption("BAM-3034 · India, Nepal, Latin America and Nigeria · comments collected with the YouTube Data API v3")
 
 model = active_model()
 st.sidebar.markdown(f"**Classifier:** {getattr(model, 'NAME', model.__name__)}")
@@ -42,6 +42,7 @@ tab1, tab2, tab3 = st.tabs(["Classify a comment", "Explore the data", "Reputatio
 with tab1:
     text = st.text_area("Paste a comment in English or Spanish", height=120,
                         placeholder="The battery is great but the camera is disappointing")
+    st.caption("Any language works with XLM-T; the VADER fallback reads English only.")
     if st.button("Classify", type="primary"):
         out = classify_detailed(text)
         colour = {"positive": "green", "negative": "red", "neutral": "gray"}[out["label"]]
@@ -80,10 +81,14 @@ with tab2:
 with tab3:
     path = config.ROOT / "outputs" / "reputation_scores.csv"
     if not path.exists():
-        st.info("Reputation scores appear here once src/scores.py (Wesley) has produced "
-                "outputs/reputation_scores.csv. Run `python pipeline.py`.")
+        st.info("Run `python pipeline.py` to produce outputs/reputation_scores.csv.")
     else:
         scores = pd.read_csv(path)
-        st.dataframe(scores, width="stretch")
-        for png in sorted((config.ROOT / "outputs").glob("*.png")):
-            st.image(str(png), caption=png.stem.replace("_", " "))
+        st.caption("Net reputation R = (positive - negative) / total comments, from -1 to +1.")
+        level = st.radio("Level", ["market", "brand", "aspect", "brand_aspect"], horizontal=True)
+        view = scores[scores.level == level].dropna(axis=1, how="all")
+        st.dataframe(view.sort_values(["market", "score"], ascending=[True, False]), width="stretch")
+        for png in ["fig4_heatmap", "fig5_aspects", "fig6_brands"]:
+            f = config.ROOT / "outputs" / f"{png}.png"
+            if f.exists():
+                st.image(str(f))
